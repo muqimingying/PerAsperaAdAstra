@@ -1,0 +1,63 @@
+# 给 AI 助手的项目约束
+
+你正在协助开发一个 **Minecraft Java 版 1.21.1 / NeoForge 21.1.268** 模组。
+以下规则是硬性约束，违反其中任何一条都会导致代码无法编译或游戏崩溃。
+
+## 环境事实（不要臆测，以这里为准）
+
+| 项 | 值 |
+| --- | --- |
+| Minecraft | 1.21.1 |
+| NeoForge | 21.1.268 |
+| Java | 21（Temurin） |
+| 构建 | Gradle 9.2.1 + ModDevGradle 2.0.150 |
+| mod_id | `mymod` |
+| 包名 | `com.example.mymod` |
+| 主类 | `com.example.mymod.MyMod` |
+
+## 一、禁止凭记忆写 API
+
+1. 在写任何涉及 `net.minecraft.*` 或 `net.neoforged.*` 的代码之前，先在本项目内检索真实源码确认签名：
+   - 反编译源码：`build/moddev/artifacts/` 下的 sources jar，或 IDE 中已挂载的依赖源码
+   - Gradle 缓存：`%USERPROFILE%\.gradle\caches\modules-2\files-2.1\`
+2. 如果检索不到，**明确说"需要确认"**，不要编造方法名、参数或类路径。
+3. 1.20 → 1.21 之间发生了大量破坏性改动，训练数据里的旧写法大多已失效。典型陷阱：
+   - 物品组件化：`Item.Properties#food(...)` 之外的能力改走 `DataComponents`
+   - 数据包目录在 1.21 改为**单数**：`recipe/`、`loot_table/`、`advancement/`、`tags/item/`
+   - `@EventBusSubscriber` 在 NeoForge 中的包名是 `net.neoforged.fml.common`
+   - 战利品表根节点需要 `"type": "minecraft:block"`
+   - 合成配方的产物用 `"id"` 而不是 `"item"`
+
+## 二、注册规范
+
+- 一律使用 `DeferredRegister`，不使用已废弃的旧注册方式。
+- 新增物品/方块时，**五个文件必须同步创建**，少一个就会出现紫黑方块或"missing texture"：
+  1. `src/main/java/.../MyMod.java` 中的注册代码
+  2. `assets/mymod/lang/en_us.json` + `zh_cn.json` 的翻译键
+  3. `assets/mymod/models/item/<name>.json`
+  4. `assets/mymod/textures/item/<name>.png`（物品）或 `blockstates/` + `models/block/` + `textures/block/`（方块）
+  5. 方块必须有 `data/mymod/loot_table/blocks/<name>.json`，否则挖了不掉落
+- 翻译键格式：物品 `item.mymod.<name>`，方块 `block.mymod.<name>`，标签页 `itemGroup.mymod`。
+
+## 三、改动纪律
+
+1. **一次只做一个最小功能**，改完立刻能通过 `gradlew build`。
+2. 不要修改 `build.gradle` / `settings.gradle` / `gradle.properties` 中的版本号、仓库地址和镜像配置，除非用户明确要求。
+3. 不要引入未在 `build.gradle` 中声明的依赖。
+4. 不要使用 Mixin，除非用户明确要求并确认目标方法签名。
+5. 改完 Java 代码后，提醒用户跑 `gradlew runClient` 在游戏内验证——编译通过不等于功能正常。
+
+## 四、网络环境说明
+
+本机直连 `maven.neoforged.net` 会被 TLS 阻断，`neoform-runtime` 这类构件国内镜像也没有。
+`gradle.properties` 里已经配好代理（`127.0.0.1:7890`），构建依赖代理运行，不要删掉这四行。
+
+不开代理时，把 `gradle.properties` 的 `neoforge_mirror` 设为
+`https://bmclapi2.bangbang93.com/maven/`（但镜像不覆盖 `neoform-runtime`，可能仍会失败）。
+
+## 五、交付前自检
+
+- [ ] `gradlew build` 通过
+- [ ] 产物 `build/libs/mymod-0.1.0.jar` 存在
+- [ ] 新增内容在创造模式标签页可见
+- [ ] 有配方、有掉落物、有中英文翻译

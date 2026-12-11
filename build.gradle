@@ -22,10 +22,14 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // 国内镜像：maven.neoforged.net 在本机网络会被 DNS 污染，走 BMCLAPI 代理
-    maven {
-        name = 'NeoForgedMirror'
-        url = 'https://bmclapi2.bangbang93.com/maven/'
+    // 默认走官方仓库（通过 gradle.properties 里的系统代理）。
+    // 不开代理时，把 gradle.properties 的 neoforge_mirror 指向 BMCLAPI 镜像即可。
+    def mirror = providers.gradleProperty('neoforge_mirror').getOrElse('')
+    if (mirror) {
+        maven {
+            name = 'NeoForgedMirror'
+            url = mirror
+        }
     }
 }
 
