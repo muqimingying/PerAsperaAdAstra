@@ -1,4 +1,4 @@
-package com.example.mymod;
+package com.perasperaadastra;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.registries.Registries;
@@ -22,15 +22,15 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import org.slf4j.Logger;
 
 /**
- * 模组主类。
+ * 循此苦旅 以达天际 / Per Aspera Ad Astra
  * <p>
- * {@code @Mod} 的值必须和 gradle.properties 里的 mod_id、以及
- * src/main/templates/META-INF/neoforge.mods.toml 里的 modId 完全一致。
+ * {@code @Mod} 的值必须和 gradle.properties 里的 mod_id、
+ * 以及 src/main/templates/META-INF/neoforge.mods.toml 里的 modId 完全一致。
  */
-@Mod(MyMod.MODID)
-public class MyMod {
+@Mod(PerAsperaAdAstraMod.MODID)
+public class PerAsperaAdAstraMod {
 
-    public static final String MODID = "mymod";
+    public static final String MODID = "perasperaadastra";
     public static final Logger LOGGER = LogUtils.getLogger();
 
     // 注册器：分别管理方块、物品、创造模式标签页
@@ -39,49 +39,50 @@ public class MyMod {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
-    /** 普通物品：红宝石 */
-    public static final DeferredItem<Item> RUBY = ITEMS.registerSimpleItem("ruby", new Item.Properties());
+    /** 物品：星辰碎片 */
+    public static final DeferredItem<Item> STAR_SHARD =
+            ITEMS.registerSimpleItem("star_shard", new Item.Properties());
 
-    /** 方块：红宝石块 */
-    public static final DeferredBlock<Block> RUBY_BLOCK = BLOCKS.registerSimpleBlock(
-            "ruby_block",
+    /** 方块：星辰块 */
+    public static final DeferredBlock<Block> STAR_BLOCK = BLOCKS.registerSimpleBlock(
+            "star_block",
             BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_RED)   // 地图上的颜色
-                    .strength(5.0F, 6.0F)           // 硬度 / 爆炸抗性
-                    .requiresCorrectToolForDrops()  // 需要正确工具才掉落
-                    .sound(SoundType.METAL));       // 音效
+                    .mapColor(MapColor.COLOR_LIGHT_BLUE)  // 地图上的颜色
+                    .strength(5.0F, 6.0F)                 // 硬度 / 爆炸抗性
+                    .requiresCorrectToolForDrops()        // 需要正确工具才掉落
+                    .sound(SoundType.AMETHYST));          // 音效
 
-    /** 方块的物品形态（拿在手上 / 掉在地上时用的那个物品） */
-    public static final DeferredItem<BlockItem> RUBY_BLOCK_ITEM =
-            ITEMS.registerSimpleBlockItem("ruby_block", RUBY_BLOCK);
+    /** 方块的物品形态 */
+    public static final DeferredItem<BlockItem> STAR_BLOCK_ITEM =
+            ITEMS.registerSimpleBlockItem("star_block", STAR_BLOCK);
 
     /** 自定义创造模式标签页 */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB =
             CREATIVE_MODE_TABS.register("main", () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.mymod"))
+                    .title(Component.translatable("itemGroup.perasperaadastra"))
                     .withTabsBefore(CreativeModeTabs.COMBAT)
-                    .icon(() -> RUBY.get().getDefaultInstance())
+                    .icon(() -> STAR_SHARD.get().getDefaultInstance())
                     .displayItems((params, output) -> {
-                        output.accept(RUBY.get());
-                        output.accept(RUBY_BLOCK_ITEM.get());
+                        output.accept(STAR_SHARD.get());
+                        output.accept(STAR_BLOCK_ITEM.get());
                     })
                     .build());
 
-    public MyMod(IEventBus modEventBus, ModContainer modContainer) {
-        // 把注册器挂到模组事件总线上，这一步漏了物品就不会出现在游戏里
+    public PerAsperaAdAstraMod(IEventBus modEventBus, ModContainer modContainer) {
+        // 注册器必须挂到模组事件总线上，漏了内容就不会出现在游戏里
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
 
-        // 演示：往原版的「材料」标签页里追加物品
+        // 演示：往原版「材料」标签页里也放一份星辰碎片
         modEventBus.addListener(this::addCreative);
 
-        LOGGER.info("[MyMod] 初始化完成");
+        LOGGER.info("[Per Aspera] 循此苦旅，以达天际。初始化完成");
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
-            event.accept(RUBY);
+            event.accept(STAR_SHARD);
         }
     }
 }

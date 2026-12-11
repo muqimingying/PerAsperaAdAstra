@@ -5,10 +5,12 @@ license = "${mod_license}"
 [[mods]]
 modId = "${mod_id}"
 version = "${mod_version}"
-displayName = "${mod_name}"
+displayName = "循此苦旅 以达天际"
 authors = "你"
 description = '''
-一个 1.21.1 NeoForge 入门模组：红宝石、红宝石块、合成配方。
+Per Aspera Ad Astra — 循此苦旅，以达天际。
+
+1.21.1 NeoForge 模组：星辰碎片、星辰块、合成配方。
 '''
 
 [[dependencies.${mod_id}]]

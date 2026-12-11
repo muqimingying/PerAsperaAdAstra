@@ -1,6 +1,9 @@
-# My Mod — Minecraft 1.21.1 NeoForge 模组
+# 循此苦旅 以达天际 / Per Aspera Ad Astra
 
-一个可运行的最小骨架，已经包含自定义物品、方块、合成配方、掉落物和中英文翻译。
+Minecraft **1.21.1** + **NeoForge 21.1.268** 模组。
+
+现已包含：星辰碎片、星辰块、9→1 合成配方、方块掉落表、中英文翻译。
+这是一个可运行的最小骨架，用来验证从代码到游戏的整条链路。
 
 ## 环境
 
@@ -16,34 +19,35 @@ set JAVA_HOME=C:\Users\32926\jdks\jdk21\jdk-21.0.13.1+2
 
 gradlew runClient     :: 启动带模组的客户端
 gradlew runServer     :: 启动带模组的服务端
-gradlew build         :: 打包，产物在 build\libs\mymod-0.1.0.jar
+gradlew build         :: 打包，产物在 build\libs\perasperaadastra-0.1.0.jar
 gradlew --stop        :: 停掉 Gradle 守护进程
 ```
 
-启动后在创造模式搜索「红宝石」即可看到新增内容；9 个红宝石可以合成红宝石块。
+启动后在创造模式搜索「星辰」，或直接输入 `/give @s perasperaadastra:star_shard`。
+9 个星辰碎片可以合成星辰块。
 
 ## 目录说明
 
 ```
-src/main/java/com/example/mymod/
-  MyMod.java        主类：注册物品、方块、创造标签页
-  MyModClient.java  仅客户端的初始化
+src/main/java/com/perasperaadastra/
+  PerAsperaAdAstraMod.java        主类：注册物品、方块、创造标签页
+  PerAsperaAdAstraModClient.java  仅客户端的初始化
 src/main/resources/
-  assets/mymod/     客户端资源：模型、材质、语言
-  data/mymod/       服务端数据：配方、战利品表
-src/main/templates/ 带占位符的元数据模板（构建时替换）
+  assets/perasperaadastra/        客户端资源：模型、材质、语言
+  data/perasperaadastra/          服务端数据：配方、战利品表
+src/main/templates/        带占位符的元数据模板（构建时替换）
+AGENTS.md                  给 AI 助手的硬性约束，改代码前先读
 ```
 
-## 改名成你自己的模组
+## 命名规则备忘
 
-需要同时改这四处，`mod_id` 必须完全一致：
+`mod_id` 只能是小写字母、数字、下划线，且以字母开头，所以
+`Per aspera ad astra` 落地成 **`perasperaadastra`**。它在四个地方必须完全一致：
 
-1. `gradle.properties` → `mod_id`、`mod_name`、`mod_group_id`
-2. `MyMod.java` → `MODID` 常量、包名
-3. `src/main/java/com/example/mymod/` → 改成新包名的目录结构
-4. `src/main/resources/assets/mymod`、`data/mymod` → 改成新 mod_id 的目录名
-
-改名后执行 `gradlew --stop` 再 `gradlew build`。
+1. `gradle.properties` 的 `mod_id`
+2. `PerAsperaAdAstraMod.MODID` 常量
+3. `src/main/templates/META-INF/neoforge.mods.toml` 的 modId
+4. `assets/perasperaadastra`、`data/perasperaadastra` 的目录名
 
 ## 注意
 

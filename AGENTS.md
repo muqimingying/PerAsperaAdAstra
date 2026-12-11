@@ -1,6 +1,7 @@
 # 给 AI 助手的项目约束
 
-你正在协助开发一个 **Minecraft Java 版 1.21.1 / NeoForge 21.1.268** 模组。
+你正在协助开发「**循此苦旅 以达天际 / Per Aspera Ad Astra**」，
+一个 **Minecraft Java 版 1.21.1 / NeoForge 21.1.268** 模组。
 以下规则是硬性约束，违反其中任何一条都会导致代码无法编译或游戏崩溃。
 
 ## 环境事实（不要臆测，以这里为准）
@@ -11,9 +12,9 @@
 | NeoForge | 21.1.268 |
 | Java | 21（Temurin） |
 | 构建 | Gradle 9.2.1 + ModDevGradle 2.0.150 |
-| mod_id | `mymod` |
-| 包名 | `com.example.mymod` |
-| 主类 | `com.example.mymod.MyMod` |
+| mod_id | `perasperaadastra` |
+| 包名 | `com.perasperaadastra` |
+| 主类 | `com.perasperaadastra.PerAsperaAdAstraMod` |
 
 ## 一、禁止凭记忆写 API
 
@@ -32,12 +33,12 @@
 
 - 一律使用 `DeferredRegister`，不使用已废弃的旧注册方式。
 - 新增物品/方块时，**五个文件必须同步创建**，少一个就会出现紫黑方块或"missing texture"：
-  1. `src/main/java/.../MyMod.java` 中的注册代码
-  2. `assets/mymod/lang/en_us.json` + `zh_cn.json` 的翻译键
-  3. `assets/mymod/models/item/<name>.json`
-  4. `assets/mymod/textures/item/<name>.png`（物品）或 `blockstates/` + `models/block/` + `textures/block/`（方块）
-  5. 方块必须有 `data/mymod/loot_table/blocks/<name>.json`，否则挖了不掉落
-- 翻译键格式：物品 `item.mymod.<name>`，方块 `block.mymod.<name>`，标签页 `itemGroup.mymod`。
+  1. `src/main/java/com/perasperaadastra/PerAsperaAdAstraMod.java` 中的注册代码
+  2. `assets/perasperaadastra/lang/en_us.json` + `zh_cn.json` 的翻译键
+  3. `assets/perasperaadastra/models/item/<name>.json`
+  4. `assets/perasperaadastra/textures/item/<name>.png`（物品）或 `blockstates/` + `models/block/` + `textures/block/`（方块）
+  5. 方块必须有 `data/perasperaadastra/loot_table/blocks/<name>.json`，否则挖了不掉落
+- 翻译键格式：物品 `item.perasperaadastra.<name>`，方块 `block.perasperaadastra.<name>`，标签页 `itemGroup.perasperaadastra`。
 
 ## 三、改动纪律
 
@@ -58,6 +59,6 @@
 ## 五、交付前自检
 
 - [ ] `gradlew build` 通过
-- [ ] 产物 `build/libs/mymod-0.1.0.jar` 存在
+- [ ] 产物 `build/libs/perasperaadastra-0.1.0.jar` 存在
 - [ ] 新增内容在创造模式标签页可见
 - [ ] 有配方、有掉落物、有中英文翻译

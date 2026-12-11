@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "mymod:item/ruby"
+    "layer0": "perasperaadastra:item/star_shard"
   }
 }
