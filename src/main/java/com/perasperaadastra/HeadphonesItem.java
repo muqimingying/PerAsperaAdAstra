@@ -60,13 +60,22 @@ public class HeadphonesItem extends Item implements Equipable {
     }
 
     /**
-     * 右键行为：无 Curios 时直接穿到头盔位；有 Curios 时不做处理，
-     * 交给 Curios 的物品栏界面。
+     * 右键行为：无 Curios 时直接穿到头盔位；有 Curios 时直接戴进 Curios 的头饰栏。
      */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
         if (ModList.get().isLoaded(CURIOS_MODID)) {
-            return InteractionResultHolder.pass(player.getItemInHand(usedHand));
+            // 装了 Curios：右键直接戴进头饰栏，不需要打开 Curios 的界面。
+            net.minecraft.world.item.ItemStack stack = player.getItemInHand(usedHand);
+            if (level.isClientSide) {
+                return InteractionResultHolder.success(stack);
+            }
+            if (CuriosBridge.equipToHeadSlot(player, stack)) {
+                stack.shrink(1);
+                return InteractionResultHolder.consume(stack);
+            }
+            PerAsperaAdAstraMod.LOGGER.info("[Per Aspera] 耳机没能戴进 Curios 头饰栏：{}", CuriosBridge.describe(player));
+            return InteractionResultHolder.pass(stack);
         }
         return Equipable.super.swapWithEquipmentSlot(this, level, player, usedHand);
     }

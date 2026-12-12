@@ -92,6 +92,8 @@ dependencies {
     // Curios 仅编译期引用：模组运行时不强制要求安装 Curios。
     // 代码里用 ModList.isLoaded("curios") 守住，未安装时不会加载相关类。
     compileOnly "maven.modrinth:curios:${curios_version}"
+    // 只在本机运行开发版游戏时带上 Curios，用来测试头饰栏；不会打进模组的 jar，也不会成为发布时的依赖
+    localRuntime "maven.modrinth:curios:${curios_version}"
 }
 
 // 把 gradle.properties 里的占位符替换进 neoforge.mods.toml

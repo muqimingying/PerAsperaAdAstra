@@ -107,7 +107,12 @@ public class HeadphoneSoundHandler {
      * 头盔位戴着耳机，并且这副耳机绑定在同一个维度的这台唱片机上。
      */
     public static boolean wantsStereo(LocalPlayer player, BlockPos pos) {
+        // 耳机可能在原版头盔位，也可能（装了 Curios 时）在头饰栏里
         ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
+        if (!head.is(PerAsperaAdAstraMod.HEADPHONES.get())
+                && ModList.get().isLoaded(HeadphonesItem.CURIOS_MODID)) {
+            head = CuriosBridge.findHeadphones(player);
+        }
         return head.is(PerAsperaAdAstraMod.HEADPHONES.get())
                 && HeadphonesItem.isBoundTo(head, player.level().dimension(), pos);
     }

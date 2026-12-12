@@ -79,18 +79,26 @@ LINEAR）的立体声实例。因为替换的是声源本身，距离衰减与 S
 
 | 环境 | 行为 |
 |---|---|
-| 装了 Curios | 只能放进**头饰栏**（`curios:head`）。右键不会自动穿到头盔位，原版头盔位也拒绝放入 |
+| 装了 Curios | 右键直接放进**头饰栏**（`head`）。原版头盔位拒绝放入，避免同一个物品有两个入口 |
 | 没装 Curios | 退化为头盔位装备，右键直接戴上 |
 
 实现方式：`data/curios/tags/item/head.json` 把耳机加入 `curios:head` 标签（Curios 的
-`head` 槽用 `curios:tag` 校验器），所以**不需要任何 Curios 代码**就能被识别；
-`HeadphonesItem#canEquip` 在 Curios 存在时拒绝 `EquipmentSlot.HEAD`，避免同一个物品有两个入口。
+`head` 槽用 `curios:tag` 校验器），所以只要 Curios 存在就能被识别；
+`HeadphonesItem#canEquip` 在 Curios 存在时拒绝 `EquipmentSlot.HEAD`。
+
+Curios 9.x 起，槽位归属改由数据包声明，模组自带的 Curios 数据里**没有**玩家的槽位分配，
+所以本模组补了一份 `data/perasperaadastra/curios/entities/player.json`，给玩家一个 `head` 槽。
+注意 `slots` 必须是不带命名空间的字符串数组（`["head"]`），写成 `curios:head` 或对象会被
+`CuriosEntityManager` 判为非注册槽位。
+
+右键戴耳机的代码直接调用 `CuriosApi` 把物品塞进头饰栏的第一个空位，不依赖 Curios 的界面
+（界面按钮打不开时也能戴）。整个过程只有音效，不弹屏幕提示。
 
 判断是否戴着耳机时，头盔位和 Curios 槽位都会检查。Curios 的调用隔离在
 `CuriosBridge` 里，并用 `ModList.isLoaded("curios")` 守住——没装 Curios 时这个类根本不会被加载。
 
-Curios 在 `build.gradle` 里是 `compileOnly`，坐标 `maven.modrinth:curios:9.6.1+1.21.1`，
-不随模组打包，运行时不强制安装。
+Curios 在 `build.gradle` 里是 `compileOnly`（坐标 `maven.modrinth:curios:9.6.1+1.21.1`）
+加 `localRuntime`（只在开发客户端里跑，方便调试），不随模组打包，运行时不强制安装。
 
 ### 192 kHz 的真实收益
 

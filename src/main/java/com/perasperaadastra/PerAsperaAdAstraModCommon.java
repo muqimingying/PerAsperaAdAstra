@@ -54,11 +54,18 @@ public class PerAsperaAdAstraModCommon {
                 HeadphonesItem.bind(stack, level.dimension(), pos);
             }
             level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, bound ? 0.8F : 1.6F);
-            event.getEntity().displayClientMessage(Component.translatable(bound
-                    ? "message.perasperaadastra.headphones_unbound" : "message.perasperaadastra.headphones_bound"), true);
         }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
+    }
+
+    /** 诊断用：玩家进入世界时，把服务端上该玩家的 Curios 栏位情况写进日志。 */
+    @SubscribeEvent
+    static void onPlayerJoinLevel(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide && event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player
+                && net.neoforged.fml.ModList.get().isLoaded(HeadphonesItem.CURIOS_MODID)) {
+            PerAsperaAdAstraMod.LOGGER.info("[Per Aspera] 玩家进入世界，服务端栏位：{}", CuriosBridge.describe(player));
+        }
     }
 
     /**

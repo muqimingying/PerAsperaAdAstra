@@ -98,7 +98,5 @@
   "item.perasperaadastra.doll_brown_spawn_egg": "Brown Little Tong Spawn Egg",
   "item.perasperaadastra.doll_blue_spawn_egg": "Blue Little Tong Spawn Egg",
   "item.perasperaadastra.doll_pink_spawn_egg": "Pink Little Tong Spawn Egg",
-  "tooltip.perasperaadastra.headphones.bound": "Bound to a record player",
-  "message.perasperaadastra.headphones_bound": "Headphones bound. Wearing them, this record player plays in stereo",
-  "message.perasperaadastra.headphones_unbound": "Headphones unbound from this record player"
+  "tooltip.perasperaadastra.headphones.bound": "Bound to a record player"
 }

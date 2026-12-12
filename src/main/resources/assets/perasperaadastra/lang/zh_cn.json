@@ -98,7 +98,5 @@
   "item.perasperaadastra.doll_brown_spawn_egg": "棕色小嗵刷怪蛋",
   "item.perasperaadastra.doll_blue_spawn_egg": "蓝色小嗵刷怪蛋",
   "item.perasperaadastra.doll_pink_spawn_egg": "粉色小嗵刷怪蛋",
-  "tooltip.perasperaadastra.headphones.bound": "已绑定唱片机",
-  "message.perasperaadastra.headphones_bound": "耳机已绑定到这台唱片机，戴着它时这里播出的是双声道",
-  "message.perasperaadastra.headphones_unbound": "已解除耳机和这台唱片机的绑定"
+  "tooltip.perasperaadastra.headphones.bound": "已绑定唱片机"
 }
