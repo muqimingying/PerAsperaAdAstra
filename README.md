@@ -80,16 +80,6 @@ Curios 在 `build.gradle` 里是 `compileOnly`，坐标 `maven.modrinth:curios:9
 比直接用 48 kHz 母带多 4 倍解码和 4 倍内存，听感没有提升。**除非你的 DAC 真的跑 192 kHz，否则用 48 kHz。**
 想改 OpenAL 的重采样质量，可在 `%APPDATA%\.minecraft\alsoft.ini` 里写 `resampler=bsinc24`。
 
-### 重新生成数据 / 换歌
-
-```bat
-pwsh -File tools\setup-real-discs.ps1 -SkipEncode   :: 只重建 Disc.java / sounds.json / jukebox_song
-pwsh -File tools\setup-real-discs.ps1               :: 连音频一起重新编码
-pwsh -File tools\setup-real-discs.ps1 -MaxRate 48000 -Quality 8   :: 全部降到 48 kHz
-```
-
-脚本会按文件名 `艺人 - 曲名.flac` 解析，自动探测时长并回写 `length_in_seconds` 与 `Disc.java`，
-编号按文件名序数排序，稳定可复现。
 
 ## 目录说明
 
@@ -117,20 +107,6 @@ AGENTS.md                  给 AI 助手的硬性约束，改代码前先读
 - Java 21（本机：`C:\Users\32926\jdks\jdk21\jdk-21.0.13.1+2`）
 - Gradle 9.2.1（wrapper 已指向腾讯镜像）
 
-## 常用命令
-
-```bat
-set JAVA_HOME=C:\Users\32926\jdks\jdk21\jdk-21.0.13.1+2
-
-gradlew runClient     :: 启动带模组的客户端
-gradlew runServer     :: 启动带模组的服务端
-gradlew build         :: 打包，产物在 build\libs\perasperaadastra-0.1.0.jar
-gradlew --stop        :: 停掉 Gradle 守护进程
-```
-
-启动后在创造模式搜索「唱片」，或直接输入 `/give @s perasperaadastra:disc_01`。
-唱片机配方：8 个木板 + 1 个钻石。
-
 ## 目录说明
 
 ```
@@ -143,16 +119,6 @@ src/main/resources/
 src/main/templates/        带占位符的元数据模板（构建时替换）
 AGENTS.md                  给 AI 助手的硬性约束，改代码前先读
 ```
-
-## 命名规则备忘
-
-`mod_id` 只能是小写字母、数字、下划线，且以字母开头，所以
-`Per aspera ad astra` 落地成 **`perasperaadastra`**。它在四个地方必须完全一致：
-
-1. `gradle.properties` 的 `mod_id`
-2. `PerAsperaAdAstraMod.MODID` 常量
-3. `src/main/templates/META-INF/neoforge.mods.toml` 的 modId
-4. `assets/perasperaadastra`、`data/perasperaadastra` 的目录名
 
 ## 注意
 
