@@ -1,4 +1,5 @@
-！！！完全由AI进行制作！！！
+#！！！完全由AI进行制作！！！
+
 # 循此苦旅 以达天际 / Per Aspera Ad Astra
 
 Minecraft **1.21.1** + **NeoForge 21.1.268** 模组。
