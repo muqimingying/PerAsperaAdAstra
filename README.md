@@ -80,17 +80,6 @@ Curios 在 `build.gradle` 里是 `compileOnly`，坐标 `maven.modrinth:curios:9
 比直接用 48 kHz 母带多 4 倍解码和 4 倍内存，听感没有提升。**除非你的 DAC 真的跑 192 kHz，否则用 48 kHz。**
 想改 OpenAL 的重采样质量，可在 `%APPDATA%\.minecraft\alsoft.ini` 里写 `resampler=bsinc24`。
 
-### 与 Sound Physics Remastered 联动（已核对 jar）
-
-下载 SPR `neoforge-1.21.1-1.5.5` 反查：`SourceMixin` 的目标是 `com.mojang.blaze3d.audio.Channel`
-（每个 OpenAL 声源的封装，静态与流式共用），因此流式播放的唱片同样被接管；
-`SourceMixin` 里还有专门的 `linearAttenuation` 处理，正好对应唱片用的 LINEAR 衰减模型。
-
-**结论：不需要写任何兼容代码。** 唱片走原版链路
-`JukeboxSongPlayer#play` → `levelEvent 1010` → `LevelRenderer#playJukeboxSong` →
-`SimpleSoundInstance.forJukeboxSong`（RECORDS、音量 4.0、LINEAR），SPR 在声源层自动生效。
-唯一需要注意：立体声缓冲不支持 HRTF，SPR 的方位感在唱片上会弱一些，遮挡/混响不受影响。
-
 ### 重新生成数据 / 换歌
 
 ```bat
