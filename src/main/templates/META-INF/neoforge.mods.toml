@@ -8,7 +8,7 @@ version = "${mod_version}"
 displayName = "循此苦旅 以达天际"
 # 模组列表里的图标：DOU DOU 字样的圆形图标
 logoFile = "logo.png"
-authors = "你"
+authors = "muqimingying"
 description = '''
 Per Aspera Ad Astra — 循此苦旅，以达天际。
 
