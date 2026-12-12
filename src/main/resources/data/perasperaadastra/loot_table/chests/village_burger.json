@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "perasperaadastra:burger", "weight": 3 },
+        { "type": "minecraft:empty", "weight": 7 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "color=0,facing=north": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=0,facing=south": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=0,facing=west": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=0,facing=east": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=1,facing=north": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=1,facing=south": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=1,facing=west": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=1,facing=east": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=2,facing=north": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=2,facing=south": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=2,facing=west": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=2,facing=east": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=3,facing=north": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=3,facing=south": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=3,facing=west": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=3,facing=east": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=4,facing=north": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=4,facing=south": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=4,facing=west": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=4,facing=east": {
+      "model": "perasperaadastra:block/doll"
+    }
+  }
+}

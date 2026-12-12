@@ -1,0 +1,21 @@
+{
+  "key": {
+    "N": {
+      "item": "minecraft:note_block"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "perasperaadastra:headphones"
+  },
+  "category": "equipment",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "I I",
+    "NNN"
+  ]
+}

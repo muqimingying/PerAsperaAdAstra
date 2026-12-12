@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "perasperaadastra:doll_gray",
+              "conditions": [ { "condition": "minecraft:block_state_property", "block": "perasperaadastra:doll", "properties": { "color": "1" } } ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "perasperaadastra:doll_brown",
+              "conditions": [ { "condition": "minecraft:block_state_property", "block": "perasperaadastra:doll", "properties": { "color": "2" } } ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "perasperaadastra:doll_blue",
+              "conditions": [ { "condition": "minecraft:block_state_property", "block": "perasperaadastra:doll", "properties": { "color": "3" } } ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "perasperaadastra:doll_pink",
+              "conditions": [ { "condition": "minecraft:block_state_property", "block": "perasperaadastra:doll", "properties": { "color": "4" } } ]
+            },
+            { "type": "minecraft:item", "name": "perasperaadastra:doll" }
+          ]
+        }
+      ],
+      "conditions": [ { "condition": "minecraft:survives_explosion" } ]
+    }
+  ]
+}

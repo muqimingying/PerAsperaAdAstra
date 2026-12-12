@@ -1,0 +1,41 @@
+disc_01	高清文件	DOUDOU - A Rusty Dream (from Cyberpunk Edgerunners 2).jpg	A Rusty Dream (from Cyberpunk Edgerunners 2)
+disc_02	高清文件	匿杀.jpg	Even in the Dark（电影《匿杀》插曲）
+disc_03	Live 共用	Live.jpg	Fearless （Live in 昆明 20231210）
+disc_04	高清文件	匿杀.jpg	像乌鸦一样飞起来
+disc_05	Live 共用	Live.jpg	兰若度母（Live in 昆明 20231210）
+disc_06	高清文件	匿杀.jpg	到天亮（电影《匿杀》插曲）
+disc_07	Live 共用	Live.jpg	南三环东路 (Live in 昆明 20231210)
+disc_08	高清文件	DOUDOU - 南三环东路.jpg	南三环东路
+disc_09	高清文件	DOUDOU - 可你听见了.png	可你听见了
+disc_10	高清文件	R-C.jpg	嗵嗵
+disc_11	高清文件	嗵嗵（重制版）.jpg	嗵嗵（重制版）
+disc_12	Live 共用	Live.jpg	如何（Live in 昆明 20231210）
+disc_13	高清文件	DOUDOU - 小小的眼泪.jpg	小小的眼泪
+disc_14	高清文件	DOUDOU - 小红舞鞋（电影《匿杀》片尾曲）.jpg	小红舞鞋（电影《匿杀》片尾曲）
+disc_15	Live 共用	Live.jpg	心静自然凉（Live in 昆明 20231210）
+disc_16	高清文件	DOUDOU - 忘记了也没关系.jpg	忘记了也没关系
+disc_17	高清文件	DOUDOU - 我们总会找到这里.jpg	我们总会找到这里
+disc_18	高清文件	匿杀.jpg	我却没能救她
+disc_19	Live 共用	Live.jpg	我用什么把你留住（Live in 南京 20240104）
+disc_20	高清文件	DOUDOU - 拂过沙的光.jpg	拂过沙的光
+disc_21	Live 共用	Live.jpg	春夏秋冬（Live in 昆明 20231210）
+disc_22	Live 共用	Live.jpg	春暖花开去见你（Live in 昆明 20231210）
+disc_23	高清文件	最终观测.jpg	最终观测
+disc_24	Live 共用	Live.jpg	最终观测（Live in 昆明 20231210）
+disc_25	高清文件	最终观测.jpg	最终观测（纯音乐版）
+disc_26	Live 共用	Live.jpg	没咯（Live in 昆明 20231210）
+disc_27	高清文件	匿杀.jpg	火车的终点
+disc_28	Live 共用	Live.jpg	玉珍（Live in 南京 20240104）
+disc_29	Live 共用	Live.jpg	白钻石（Live in 昆明 20231210）
+disc_30	高清文件	DOUDOU - 荒唐谣.jpg	荒唐谣
+disc_31	Live 共用	Live.jpg	超度我（Live in 昆明 20231210）
+disc_32	高清文件	匿杀.jpg	轨道之上
+disc_33	高清文件	匿杀.jpg	迷宫的入口
+disc_34	高清文件	匿杀.jpg	隧道
+disc_35	高清文件	DOUDOU - 馬.jpg	馬
+disc_36	Live 共用	Live.jpg	马（Live in 昆明 20231210）
+disc_37	高清文件	DOUDOU,燕云十六声 - 宝船.jpg	宝船
+disc_38	高清文件	DOUDOU,马帮乐队 - 老槐树.jpg	老槐树
+disc_39	高清文件	暮野荒原.jpg	暮野荒原
+disc_40	高清文件	佐子.jpg	佐子
+disc_41	高清文件	阿姐鼓.jpg	阿姐鼓

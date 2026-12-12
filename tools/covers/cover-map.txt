@@ -1,0 +1,63 @@
+disc_01	内嵌 800x800	A Rusty Dream (from Cyberpunk Edgerunners 2)
+disc_02	内嵌 800x800	Even in the Dark（电影《匿杀》插曲）
+disc_03	内嵌 800x800	Fearless （Live in 昆明 20231210）
+disc_04	内嵌 800x800	像乌鸦一样飞起来
+disc_05	内嵌 800x800	兰若度母（Live in 昆明 20231210）
+disc_06	内嵌 800x800	到天亮（电影《匿杀》插曲）
+disc_07	内嵌 1000x1000	南三环东路 (Live in 昆明 20231210)
+disc_08	内嵌 1000x1000	南三环东路
+disc_09	内嵌 800x800	可你听见了
+disc_10	内嵌 640x640	嗵嗵
+disc_11	内嵌 1080x1080	嗵嗵（重制版）
+disc_12	内嵌 800x800	如何（Live in 昆明 20231210）
+disc_13	内嵌 800x800	小小的眼泪
+disc_14	内嵌 800x800	小红舞鞋（电影《匿杀》片尾曲）
+disc_15	内嵌 800x800	心静自然凉（Live in 昆明 20231210）
+disc_16	内嵌 800x800	忘记了也没关系
+disc_17	内嵌 800x800	我们总会找到这里
+disc_18	内嵌 800x800	我却没能救她
+disc_19	内嵌 800x800	我用什么把你留住（Live in 南京 20240104）
+disc_20	内嵌 800x800	拂过沙的光
+disc_21	内嵌 800x800	春夏秋冬（Live in 昆明 20231210）
+disc_22	内嵌 800x800	春暖花开去见你（Live in 昆明 20231210）
+disc_23	内嵌 800x800	最终观测
+disc_24	内嵌 800x800	最终观测（Live in 昆明 20231210）
+disc_25	内嵌 800x800	最终观测（纯音乐版）
+disc_26	内嵌 800x800	没咯（Live in 昆明 20231210）
+disc_27	内嵌 800x800	火车的终点
+disc_28	内嵌 800x800	玉珍（Live in 南京 20240104）
+disc_29	内嵌 800x800	白钻石（Live in 昆明 20231210）
+disc_30	内嵌 800x800	荒唐谣
+disc_31	内嵌 800x800	超度我（Live in 昆明 20231210）
+disc_32	内嵌 800x800	轨道之上
+disc_33	内嵌 800x800	迷宫的入口
+disc_34	内嵌 800x800	隧道
+disc_35	内嵌 2000x2000	馬
+disc_36	内嵌 800x800	马（Live in 昆明 20231210）
+disc_37	内嵌 800x800	宝船
+disc_38	内嵌 800x800	老槐树
+disc_39	内嵌 800x800	暮野荒原
+disc_40	内嵌 480x480	佐子
+disc_41	内嵌 480x480	阿姐鼓
+
+--- 高清封面与内嵌封面的相似度（差值越小越像，<6 基本是同一张图） ---
+阿姐鼓.jpg	1500x1500	disc_40=1  disc_41=1  disc_13=29.1  disc_14=36.2
+暮野荒原.jpg	1080x1080	disc_39=0.2  disc_37=28.6  disc_16=44.9  disc_01=46.9
+匿杀.jpg	2000x2000	disc_27=0.2  disc_18=0.2  disc_02=0.2  disc_06=0.2
+嗵嗵（重制版）.jpg	2500x2500	disc_11=0.4  disc_40=45.1  disc_41=45.1  disc_13=47.9
+最终观测.jpg	1500x1500	disc_23=1.1  disc_25=1.1  disc_14=40.2  disc_35=43.6
+佐子.jpg	1500x1500	disc_40=1  disc_41=1  disc_13=29.1  disc_14=36.2
+DOUDOU - 拂过沙的光.jpg	3000x3000	disc_20=0.2  disc_19=36.9  disc_29=36.9  disc_31=36.9
+DOUDOU - 荒唐谣.jpg	1500x1500	disc_30=0.1  disc_21=21.5  disc_26=21.5  disc_15=21.5
+DOUDOU - 可你听见了.png	2000x2000	disc_09=0.2  disc_38=34.4  disc_37=48.1  disc_30=49.1
+DOUDOU - 馬.jpg	2000x2000	disc_35=0  disc_25=43.4  disc_23=43.4  disc_14=56.2
+DOUDOU - 南三环东路.jpg	3000x3000	disc_37=43.6  disc_39=48.5  disc_16=54  disc_09=54.6
+DOUDOU - 忘记了也没关系.jpg	1280x1280	disc_16=0.1  disc_37=42.2  disc_39=45  disc_01=58.1
+DOUDOU - 我们总会找到这里.jpg	1500x1500	disc_17=0.3  disc_13=43.9  disc_14=46.2  disc_11=51.5
+DOUDOU - 小红舞鞋（电影《匿杀》片尾曲）.jpg	3000x3000	disc_14=0.3  disc_13=14.6  disc_41=36.6  disc_40=36.6
+DOUDOU - 小小的眼泪.jpg	1500x1500	disc_13=0.1  disc_14=14.6  disc_41=29.6  disc_40=29.6
+DOUDOU - A Rusty Dream (from Cyberpunk Edgerunners 2).jpg	1417x1417	disc_01=0.8  disc_39=46.9  disc_37=48.1  disc_23=55.2
+DOUDOU,马帮乐队 - 老槐树.jpg	2048x2048	disc_38=0.1  disc_05=32.7  disc_29=32.7  disc_21=32.7
+DOUDOU,燕云十六声 - 宝船.jpg	1500x1500	disc_37=0.2  disc_39=28.7  disc_16=42.2  disc_09=48.1
+Live.jpg	2000x2000	disc_08=0.4  disc_07=0.4  disc_21=0.5  disc_26=0.5
+R-C.jpg	4000x4000	disc_10=0.4  disc_13=64.6  disc_33=66.5  disc_27=66.5

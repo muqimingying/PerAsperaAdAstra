@@ -1,0 +1,7 @@
+{
+  "credit": "Per Aspera Ad Astra",
+  "parent": "builtin/entity",
+  "textures": {
+    "particle": "perasperaadastra:block/record_player_wood"
+  }
+}

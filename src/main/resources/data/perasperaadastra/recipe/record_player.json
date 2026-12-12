@@ -1,0 +1,21 @@
+{
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "category": "misc",
+  "result": {
+    "count": 1,
+    "id": "perasperaadastra:record_player"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "PDP",
+    "PPP"
+  ]
+}

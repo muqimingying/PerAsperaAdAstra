@@ -31,6 +31,17 @@ repositories {
             url = mirror
         }
     }
+
+    // Curios 走 Modrinth 的 Maven 仓库（只编译期引用，不随模组打包）
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'ModrinthMaven'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter { includeGroup 'maven.modrinth' }
+    }
 }
 
 neoForge {
@@ -78,9 +89,9 @@ configurations {
 }
 
 dependencies {
-    // 需要和别的模组联动时在这里加依赖，例如 JEI：
-    // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
-    // localRuntime "mezz.jei:jei-${mc_version}-neoforge:${jei_version}"
+    // Curios 仅编译期引用：模组运行时不强制要求安装 Curios。
+    // 代码里用 ModList.isLoaded("curios") 守住，未安装时不会加载相关类。
+    compileOnly "maven.modrinth:curios:${curios_version}"
 }
 
 // 把 gradle.properties 里的占位符替换进 neoforge.mods.toml

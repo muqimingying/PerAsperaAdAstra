@@ -1,0 +1,8 @@
+{
+  "sound_event": "perasperaadastra:disc_25",
+  "description": {
+    "translate": "jukebox_song.perasperaadastra.disc_25"
+  },
+  "length_in_seconds": 330.52,
+  "comparator_output": 10
+}

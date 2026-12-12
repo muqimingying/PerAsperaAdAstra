@@ -38,3 +38,11 @@ run/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/
+
+# 335 MB 的音频可由 tools/setup-real-discs.ps1 从源文件重新生成，不入库
+src/main/resources/assets/perasperaadastra/sounds/*.ogg
+
+# 第三方模组的参考代码（NetMusic、KaleidoscopeDoll）不属于本模组，不入库
+tools/reference/
+# 测试用的依赖包
+node_modules/
