@@ -51,6 +51,14 @@ public class PerAsperaAdAstraMod {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+    /**
+     * 用 41 张唱片封面做成的画，每张都是 2×2 个方块大（一般房间只有 3 格高，4×4 的画放不下）。
+     * 每张画同时有一个单独的物品，见 {@link #PAINTING_ITEMS}，创造模式标签页里可以直接拿。
+     * <p>
+     * 注意：画的图案（PaintingVariant）和唱片歌曲一样是"数据包注册表"里的东西，不能在代码里注册，
+     * 只能提供数据文件 data/perasperaadastra/painting_variant/&lt;唱片id&gt;.json，
+     * 图案文件放在 assets/perasperaadastra/textures/painting/&lt;唱片id&gt;.png。
+     */
 
     // ===== 黑胶唱片机 =====
     public static final DeferredBlock<RecordPlayerBlock> RECORD_PLAYER = BLOCKS.register(
@@ -89,6 +97,13 @@ public class PerAsperaAdAstraMod {
             int finalColor = color;
             DOLL_ITEMS.add(ITEMS.register(colorIds[color], () -> new net.minecraft.world.item.BlockItem(DOLL.get(),
                     new Item.Properties()) {
+                // 五种毛色放下后是同一个方块，方块物品默认借用方块自己的名字（"白色小嗵玩偶"），
+                // 所以这里改成各用自己的翻译键：block.perasperaadastra.doll_gray 等。
+                @Override
+                public String getDescriptionId() {
+                    return "block." + MODID + "." + colorIds[finalColor];
+                }
+
                 // 放下去时带上自己的颜色
                 @Override
                 protected net.minecraft.world.level.block.state.BlockState getPlacementState(

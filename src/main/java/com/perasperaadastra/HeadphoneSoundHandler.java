@@ -137,6 +137,12 @@ public class HeadphoneSoundHandler {
             if (tracks.stereo() != null) {
                 minecraft.getSoundManager().stop(tracks.stereo());
             }
+            // 只发一次停止指令的话，刚开始播放的那一小段时间里停止会被随后的播放盖过去（音乐一直放到曲子结束）。
+            // 所以把两条音轨标成"已停止"：它们每一刻都会再要求停一次，直到声音引擎确认停掉为止。
+            tracks.mono().requestStop();
+            if (tracks.stereo() != null) {
+                tracks.stereo().requestStop();
+            }
             iterator.remove();
             // 唱片还在机器里、声音却已经结束：说明这首曲子放完了，不要再自动从头播放
             if (level != null && hasRecord(level, entry.getKey())) {

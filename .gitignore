@@ -46,3 +46,13 @@ src/main/resources/assets/perasperaadastra/sounds/*.ogg
 tools/reference/
 # 测试用的依赖包
 node_modules/
+
+# ===== 0.2.0 起：附属包 =====
+# 音频附属包的 424 MB 音频，由 tools/ 下的脚本从源文件生成，不入库
+audio-mod/audio/sounds/*.ogg
+paint-mod/audio/sounds/*.ogg
+
+# 画作附属包的贴图由第三方专辑封面生成（封面本身有版权，不入库）
+# 本地可用 tools/gen-paintings.py 从 tools/covers/embedded 重新生成
+tools/covers/
+paint-mod/src/main/resources/assets/perasperaadastra/textures/painting/

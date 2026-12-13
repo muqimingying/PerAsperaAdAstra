@@ -1,6 +1,6 @@
 {
   "disc_01": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_01","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_01"
@@ -8,7 +8,7 @@
     ]
   },
   "disc_01_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_01","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_01_stereo"
@@ -16,7 +16,7 @@
     ]
   },
   "disc_02": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_02","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_02"
@@ -24,7 +24,7 @@
     ]
   },
   "disc_02_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_02","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_02_stereo"
@@ -32,7 +32,7 @@
     ]
   },
   "disc_03": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_03","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_03"
@@ -40,7 +40,7 @@
     ]
   },
   "disc_03_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_03","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_03_stereo"
@@ -48,7 +48,7 @@
     ]
   },
   "disc_04": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_04","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_04"
@@ -56,7 +56,7 @@
     ]
   },
   "disc_04_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_04","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_04_stereo"
@@ -64,7 +64,7 @@
     ]
   },
   "disc_05": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_05","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_05"
@@ -72,7 +72,7 @@
     ]
   },
   "disc_05_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_05","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_05_stereo"
@@ -80,7 +80,7 @@
     ]
   },
   "disc_06": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_06","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_06"
@@ -88,7 +88,7 @@
     ]
   },
   "disc_06_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_06","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_06_stereo"
@@ -96,7 +96,7 @@
     ]
   },
   "disc_07": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_07","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_07"
@@ -104,7 +104,7 @@
     ]
   },
   "disc_07_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_07","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_07_stereo"
@@ -112,7 +112,7 @@
     ]
   },
   "disc_08": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_08","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_08"
@@ -120,7 +120,7 @@
     ]
   },
   "disc_08_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_08","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_08_stereo"
@@ -128,7 +128,7 @@
     ]
   },
   "disc_09": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_09","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_09"
@@ -136,7 +136,7 @@
     ]
   },
   "disc_09_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_09","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_09_stereo"
@@ -144,7 +144,7 @@
     ]
   },
   "disc_10": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_10","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_10"
@@ -152,7 +152,7 @@
     ]
   },
   "disc_10_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_10","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_10_stereo"
@@ -160,7 +160,7 @@
     ]
   },
   "disc_11": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_11","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_11"
@@ -168,7 +168,7 @@
     ]
   },
   "disc_11_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_11","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_11_stereo"
@@ -176,7 +176,7 @@
     ]
   },
   "disc_12": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_12","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_12"
@@ -184,7 +184,7 @@
     ]
   },
   "disc_12_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_12","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_12_stereo"
@@ -192,7 +192,7 @@
     ]
   },
   "disc_13": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_13","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_13"
@@ -200,7 +200,7 @@
     ]
   },
   "disc_13_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_13","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_13_stereo"
@@ -208,7 +208,7 @@
     ]
   },
   "disc_14": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_14","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_14"
@@ -216,7 +216,7 @@
     ]
   },
   "disc_14_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_14","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_14_stereo"
@@ -224,7 +224,7 @@
     ]
   },
   "disc_15": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_15","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_15"
@@ -232,7 +232,7 @@
     ]
   },
   "disc_15_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_15","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_15_stereo"
@@ -240,7 +240,7 @@
     ]
   },
   "disc_16": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_16","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_16"
@@ -248,7 +248,7 @@
     ]
   },
   "disc_16_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_16","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_16_stereo"
@@ -256,7 +256,7 @@
     ]
   },
   "disc_17": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_17","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_17"
@@ -264,7 +264,7 @@
     ]
   },
   "disc_17_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_17","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_17_stereo"
@@ -272,7 +272,7 @@
     ]
   },
   "disc_18": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_18","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_18"
@@ -280,7 +280,7 @@
     ]
   },
   "disc_18_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_18","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_18_stereo"
@@ -288,7 +288,7 @@
     ]
   },
   "disc_19": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_19","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_19"
@@ -296,7 +296,7 @@
     ]
   },
   "disc_19_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_19","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_19_stereo"
@@ -304,7 +304,7 @@
     ]
   },
   "disc_20": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_20","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_20"
@@ -312,7 +312,7 @@
     ]
   },
   "disc_20_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_20","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_20_stereo"
@@ -320,7 +320,7 @@
     ]
   },
   "disc_21": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_21","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_21"
@@ -328,7 +328,7 @@
     ]
   },
   "disc_21_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_21","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_21_stereo"
@@ -336,7 +336,7 @@
     ]
   },
   "disc_22": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_22","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_22"
@@ -344,7 +344,7 @@
     ]
   },
   "disc_22_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_22","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_22_stereo"
@@ -352,7 +352,7 @@
     ]
   },
   "disc_23": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_23","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_23"
@@ -360,7 +360,7 @@
     ]
   },
   "disc_23_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_23","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_23_stereo"
@@ -368,7 +368,7 @@
     ]
   },
   "disc_24": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_24","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_24"
@@ -376,7 +376,7 @@
     ]
   },
   "disc_24_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_24","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_24_stereo"
@@ -384,7 +384,7 @@
     ]
   },
   "disc_25": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_25","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_25"
@@ -392,7 +392,7 @@
     ]
   },
   "disc_25_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_25","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_25_stereo"
@@ -400,7 +400,7 @@
     ]
   },
   "disc_26": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_26","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_26"
@@ -408,7 +408,7 @@
     ]
   },
   "disc_26_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_26","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_26_stereo"
@@ -416,7 +416,7 @@
     ]
   },
   "disc_27": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_27","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_27"
@@ -424,7 +424,7 @@
     ]
   },
   "disc_27_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_27","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_27_stereo"
@@ -432,7 +432,7 @@
     ]
   },
   "disc_28": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_28","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_28"
@@ -440,7 +440,7 @@
     ]
   },
   "disc_28_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_28","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_28_stereo"
@@ -448,7 +448,7 @@
     ]
   },
   "disc_29": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_29","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_29"
@@ -456,7 +456,7 @@
     ]
   },
   "disc_29_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_29","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_29_stereo"
@@ -464,7 +464,7 @@
     ]
   },
   "disc_30": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_30","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_30"
@@ -472,7 +472,7 @@
     ]
   },
   "disc_30_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_30","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_30_stereo"
@@ -480,7 +480,7 @@
     ]
   },
   "disc_31": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_31","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_31"
@@ -488,7 +488,7 @@
     ]
   },
   "disc_31_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_31","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_31_stereo"
@@ -496,7 +496,7 @@
     ]
   },
   "disc_32": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_32","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_32"
@@ -504,7 +504,7 @@
     ]
   },
   "disc_32_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_32","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_32_stereo"
@@ -512,7 +512,7 @@
     ]
   },
   "disc_33": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_33","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_33"
@@ -520,7 +520,7 @@
     ]
   },
   "disc_33_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_33","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_33_stereo"
@@ -528,7 +528,7 @@
     ]
   },
   "disc_34": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_34","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_34"
@@ -536,7 +536,7 @@
     ]
   },
   "disc_34_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_34","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_34_stereo"
@@ -544,7 +544,7 @@
     ]
   },
   "disc_35": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_35","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_35"
@@ -552,7 +552,7 @@
     ]
   },
   "disc_35_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_35","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_35_stereo"
@@ -560,7 +560,7 @@
     ]
   },
   "disc_36": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_36","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_36"
@@ -568,7 +568,7 @@
     ]
   },
   "disc_36_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_36","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_36_stereo"
@@ -576,7 +576,7 @@
     ]
   },
   "disc_37": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_37","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_37"
@@ -584,7 +584,7 @@
     ]
   },
   "disc_37_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_37","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_37_stereo"
@@ -592,7 +592,7 @@
     ]
   },
   "disc_38": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_38","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_38"
@@ -600,7 +600,7 @@
     ]
   },
   "disc_38_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_38","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_38_stereo"
@@ -608,7 +608,7 @@
     ]
   },
   "disc_39": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_39","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_39"
@@ -616,7 +616,7 @@
     ]
   },
   "disc_39_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_39","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_39_stereo"
@@ -624,7 +624,7 @@
     ]
   },
   "disc_40": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_40","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_40"
@@ -632,7 +632,7 @@
     ]
   },
   "disc_40_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_40","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_40_stereo"
@@ -640,7 +640,7 @@
     ]
   },
   "disc_41": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_41","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_41"
@@ -648,7 +648,7 @@
     ]
   },
   "disc_41_stereo": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.disc_41","sounds": [
       {
         "stream": true,
         "name": "perasperaadastra:disc_41_stereo"
@@ -657,21 +657,21 @@
   }
 ,
   "doll_hurt": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.doll_hurt","sounds": [
       {
         "name": "perasperaadastra:doll_hurt"
       }
     ]
   },
   "doll_ambient": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.doll_ambient","sounds": [
       {
         "name": "perasperaadastra:doll_ambient"
       }
     ]
   },
   "doll_death": {
-    "sounds": [
+    "subtitle": "subtitles.perasperaadastra.doll_death","sounds": [
       {
         "name": "perasperaadastra:doll_death"
       }

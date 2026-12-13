@@ -1,0 +1,79 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+version = mod_version
+group = 'com.perasperaadastra'
+
+base {
+    archivesName = 'perasperaadastra-audio'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    def mirror = providers.gradleProperty('neoforge_mirror').getOrElse('')
+    if (mirror) {
+        maven {
+            name = 'NeoForgedMirror'
+            url = mirror
+        }
+    }
+}
+
+neoForge {
+    version = project.neo_version
+
+    mods {
+        "perasperaadastra_audio" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+// 把 gradle.properties 里的占位符替换进 neoforge.mods.toml
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_version            : mod_version,
+            main_mod_version       : main_mod_version,
+    ]
+    inputs.properties replaceProperties
+    filteringCharset = 'UTF-8'
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// ===== 音频包本体 =====
+// 只编译一个入口类，音频不经过 processResources（省掉一次 424 MB 的复制），
+// 打 jar 时直接从 audio/ 读进来，落到 resourcepacks/ 下。
+tasks.register('audioJar', Zip) {
+    dependsOn tasks.named('classes')
+    archiveBaseName = 'perasperaadastra-audio'
+    archiveVersion = project.mod_version
+    archiveExtension = 'jar'
+    destinationDirectory = layout.buildDirectory.dir('libs')
+
+    // 类文件 + neoforge.mods.toml + 包里的 pack.mcmeta
+    from(sourceSets.main.output)
+    // 音频：sounds.json 与 sounds/*.ogg
+    from('audio') {
+        into 'resourcepacks/perasperaadastra_audio/assets/perasperaadastra'
+    }
+}
+
+// 方便直接 gradlew build 就得到成品
+tasks.named('build') {
+    dependsOn tasks.named('audioJar')
+}

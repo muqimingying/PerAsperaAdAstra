@@ -1,0 +1,14 @@
+pluginManagement {
+    repositories {
+        def mirror = providers.gradleProperty('neoforge_mirror').getOrElse('')
+        if (mirror) {
+            maven {
+                name = 'NeoForgedMirror'
+                url = mirror
+            }
+        }
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'perasperaadastra-audio'

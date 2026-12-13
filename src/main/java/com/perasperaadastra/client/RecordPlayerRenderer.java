@@ -239,15 +239,17 @@ public class RecordPlayerRenderer implements BlockEntityRenderer<RecordPlayerBlo
         box(plain, armPose, -0.2F, -0.2F, -ARM_LEN, 0.2F, 0.2F, 0.6F, BLACK, light, overlay);
         // 配重：缩短一些，后端不超过防尘盖的后壁，盖上盖子时不会穿出去
         box(plain, armPose, -0.5F, -0.5F, 0.6F, 0.5F, 0.5F, 1.0F, BLACK, light, overlay);
-        // 唱头
-        box(plain, armPose, -0.42F, -0.3F, -ARM_LEN - 0.8F, 0.42F, 0.25F, -ARM_LEN + 0.2F, BLACK, light, overlay);
-        // 唱针
-        box(plain, armPose, -0.08F, -0.8F, -ARM_LEN - 0.5F, 0.08F, -0.3F, -ARM_LEN - 0.3F, SILVER, light, overlay);
+        // 唱头：下面做成较厚的唱头壳，把唱针的大部分包在里面
+        box(plain, armPose, -0.42F, -0.62F, -ARM_LEN - 0.8F, 0.42F, 0.25F, -ARM_LEN + 0.2F, BLACK, light, overlay);
+        // 唱针：只从唱头壳底面露出很短的一截，尖端离唱头壳底面 0.18 像素
+        box(plain, armPose, -0.08F, -0.8F, -ARM_LEN - 0.62F, 0.08F, -0.6F, -ARM_LEN - 0.42F, SILVER, light, overlay);
         poseStack.popPose();
 
         // ---- 唱臂托：不播放时唱臂停在上面 ----
-        box(plain, pose, PIVOT_X - 0.45F, DECK_Y, PIVOT_Z - ARM_LEN - 0.5F,
-                PIVOT_X + 0.45F, ARM_Y - 0.3F, PIVOT_Z - ARM_LEN + 0.1F, BLACK, light, overlay);
+        // 一整块，托在唱头正下方。顶面正好在唱针尖端的高度：唱针尖搁在顶面上，
+        // 既不插进臂托里（穿模），唱头和臂托之间也只留一道很窄的缝，唱针不会整根露在外面
+        box(plain, pose, PIVOT_X - 0.45F, DECK_Y, PIVOT_Z - ARM_LEN - 0.8F,
+                PIVOT_X + 0.45F, ARM_Y - 0.8F, PIVOT_Z - ARM_LEN + 0.2F, BLACK, light, overlay);
 
         // ---- 盘心封面：纯色几何全部写完之后才切换贴图 ----
         if (cover != null) {

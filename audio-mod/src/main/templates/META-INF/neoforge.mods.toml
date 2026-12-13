@@ -1,0 +1,38 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "perasperaadastra_audio"
+version = "${mod_version}"
+displayName = "循此苦旅 以达天际 · 音频包"
+authors = "muqimingying"
+description = '''
+Per Aspera Ad Astra 的音频：41 张黑胶唱片的立体声与单声道音轨，以及小嗵的音效。
+
+随模组一起作为内置资源包加载，装上即生效，不需要在"选项 → 资源包"里手动启用。
+只装这个模组而没有主模组没有意义；反过来只装主模组，唱片会没有声音。
+
+闭源：版权所有，未获授权不得再分发、反编译或单独提取音频素材，详见包内 LICENSE.txt。
+'''
+
+[[dependencies.perasperaadastra_audio]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neo_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.perasperaadastra_audio]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.perasperaadastra_audio]]
+modId = "perasperaadastra"
+type = "required"
+versionRange = "[${main_mod_version},)"
+ordering = "NONE"
+side = "BOTH"
