@@ -1,21 +1,21 @@
 {
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WWW",
+    "WNW",
+    "WWW"
+  ],
   "key": {
     "W": {
       "item": "minecraft:white_wool"
     },
-    "S": {
-      "item": "minecraft:string"
+    "N": {
+      "item": "minecraft:name_tag"
     }
   },
   "result": {
-    "count": 1,
-    "id": "perasperaadastra:doll"
-  },
-  "category": "misc",
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "WWW",
-    "WSW",
-    "WWW"
-  ]
+    "id": "perasperaadastra:doll",
+    "count": 1
+  }
 }

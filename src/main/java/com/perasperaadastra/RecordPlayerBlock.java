@@ -99,38 +99,31 @@ public class RecordPlayerBlock extends BaseEntityBlock {
             1.0 / 16.0, 0.0, 1.0 / 16.0,
             15.0 / 16.0, 7.5 / 16.0, 15.0 / 16.0);
     /**
-     * 盖子打开时（朝北摆放）：机身加盖子。盖子绕后缘的铰链向上转了 100°，立在机身后沿并略向后仰
-     * （模型见 RecordPlayerRenderer 的 drawLid）。盖子上端会伸到后面的方块里，
-     * 方块的选中范围只能在本格内，所以只算落在本格里的部分。
+     * 盖子打开时（朝北摆放）：机身加盖子。盖子绕后缘的铰链竖直立起（模型见 RecordPlayerRenderer 的 drawLid），
+     * 是一块贴着后沿的薄板：离后沿 0.7 像素，从 3.5 像素高一直到方块顶部，宽 14 像素。
+     * 整块盖子都落在自己的方块里，所以玩家走到后面会被它挡住，不会穿过去。
      */
     private static final VoxelShape SHAPE_BODY = Shapes.box(
             1.0 / 16.0, 0.0, 1.0 / 16.0,
             15.0 / 16.0, 4.2 / 16.0, 15.0 / 16.0);
-    /**
-     * 盖子立起来后向后仰，落在本格里的部分是后沿一块斜向上的薄板：贴着后沿处高到约 7.5 像素，
-     * 到格子边缘处高到约 10.3 像素，宽 14 像素。这里用两级台阶来近似这个斜面。
-     */
-    private static final double LOW = 3.5 / 16.0, MID = 7.45 / 16.0, HIGH = 10.3 / 16.0;
+    /** 立起来的盖子在本格内占的厚度。 */
+    private static final double LID = 1.7 / 16.0;
+    private static final double LID_BOTTOM = 3.5 / 16.0;
     /** 盖子打开时的范围，按方块朝向转好：下标是方向的 2D 值（南 0、西 1、北 2、东 3）。 */
     private static final VoxelShape[] SHAPES_OPEN = {
             // 南：盖子在机身的北侧
-            openShape(1.0 / 16.0, LOW, 0.0, 15.0 / 16.0, HIGH, 0.5 / 16.0,
-                    1.0 / 16.0, LOW, 0.5 / 16.0, 15.0 / 16.0, MID, 1.1 / 16.0),
+            openShape(1.0 / 16.0, LID_BOTTOM, 0.0, 15.0 / 16.0, 1.0, LID),
             // 西：盖子在机身的东侧
-            openShape(15.5 / 16.0, LOW, 1.0 / 16.0, 1.0, HIGH, 15.0 / 16.0,
-                    14.9 / 16.0, LOW, 1.0 / 16.0, 15.5 / 16.0, MID, 15.0 / 16.0),
+            openShape(1.0 - LID, LID_BOTTOM, 1.0 / 16.0, 1.0, 1.0, 15.0 / 16.0),
             // 北：盖子在机身的南侧（模型的原始朝向）
-            openShape(1.0 / 16.0, LOW, 15.5 / 16.0, 15.0 / 16.0, HIGH, 1.0,
-                    1.0 / 16.0, LOW, 14.9 / 16.0, 15.0 / 16.0, MID, 15.5 / 16.0),
+            openShape(1.0 / 16.0, LID_BOTTOM, 1.0 - LID, 15.0 / 16.0, 1.0, 1.0),
             // 东：盖子在机身的西侧
-            openShape(0.0, LOW, 1.0 / 16.0, 0.5 / 16.0, HIGH, 15.0 / 16.0,
-                    0.5 / 16.0, LOW, 1.0 / 16.0, 1.1 / 16.0, MID, 15.0 / 16.0)
+            openShape(0.0, LID_BOTTOM, 1.0 / 16.0, LID, 1.0, 15.0 / 16.0)
     };
 
     private static VoxelShape openShape(double... box) {
         return Shapes.or(SHAPE_BODY,
-                Shapes.box(box[0], box[1], box[2], box[3], box[4], box[5]),
-                Shapes.box(box[6], box[7], box[8], box[9], box[10], box[11]));
+                Shapes.box(box[0], box[1], box[2], box[3], box[4], box[5]));
     }
 
     @Override
@@ -172,11 +165,11 @@ public class RecordPlayerBlock extends BaseEntityBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** 切换防尘盖的状态，并播放与箱子相同的声音。 */
+    /** 切换防尘盖的状态，并播放开合的声音（音效同箱子，但字幕是唱片机自己的）。 */
     private static void setLid(Level level, BlockPos pos, BlockState state, boolean open) {
         level.setBlock(pos, state.setValue(OPEN, Boolean.valueOf(open)), 3);
         level.playSound(null, pos,
-                open ? net.minecraft.sounds.SoundEvents.CHEST_OPEN : net.minecraft.sounds.SoundEvents.CHEST_CLOSE,
+                open ? PerAsperaAdAstraMod.RECORD_PLAYER_LID_OPEN.get() : PerAsperaAdAstraMod.RECORD_PLAYER_LID_CLOSE.get(),
                 net.minecraft.sounds.SoundSource.BLOCKS, 0.6F, open ? 1.3F : 0.9F);
     }
 

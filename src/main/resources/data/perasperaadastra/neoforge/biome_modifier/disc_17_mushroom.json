@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:mushroom_fields",
+  "features": "perasperaadastra:disc_17_mushroom",
+  "step": "top_layer_modification"
+}

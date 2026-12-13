@@ -7,13 +7,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
@@ -104,15 +102,10 @@ public class HeadphoneSoundHandler {
 
     /**
      * 这名玩家此刻对这台唱片机是否应该听双声道：
-     * 头盔位戴着耳机，并且这副耳机绑定在同一个维度的这台唱片机上。
+     * Curios 头饰栏里戴着耳机，并且这副耳机绑定在同一个维度的这台唱片机上。
      */
     public static boolean wantsStereo(LocalPlayer player, BlockPos pos) {
-        // 耳机可能在原版头盔位，也可能（装了 Curios 时）在头饰栏里
-        ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
-        if (!head.is(PerAsperaAdAstraMod.HEADPHONES.get())
-                && ModList.get().isLoaded(HeadphonesItem.CURIOS_MODID)) {
-            head = CuriosBridge.findHeadphones(player);
-        }
+        ItemStack head = CuriosBridge.findHeadphones(player);
         return head.is(PerAsperaAdAstraMod.HEADPHONES.get())
                 && HeadphonesItem.isBoundTo(head, player.level().dimension(), pos);
     }
@@ -136,6 +129,12 @@ public class HeadphoneSoundHandler {
             minecraft.getSoundManager().stop(tracks.mono());
             if (tracks.stereo() != null) {
                 minecraft.getSoundManager().stop(tracks.stereo());
+            }
+            // 只发一次停止指令的话，刚开始播放的那一小段时间里停止会被随后的播放盖过去（音乐一直放到曲子结束）。
+            // 所以把两条音轨标成"已停止"：它们每一刻都会再要求停一次，直到声音引擎确认停掉为止。
+            tracks.mono().requestStop();
+            if (tracks.stereo() != null) {
+                tracks.stereo().requestStop();
             }
             iterator.remove();
             // 唱片还在机器里、声音却已经结束：说明这首曲子放完了，不要再自动从头播放
@@ -161,14 +160,5 @@ public class HeadphoneSoundHandler {
         RecordPlayerBlockEntity player = (RecordPlayerBlockEntity) level.getBlockEntity(pos);
         JukeboxSong.fromStack(level.registryAccess(), player.getTheItem())
                 .ifPresent(song -> minecraft.levelRenderer.levelEvent(1010, pos, 0));
-    }
-
-    /** 头盔位或 Curios 槽位里任意一处有耳机，即视为戴着。 */
-    public static boolean isWearingHeadphones(net.minecraft.world.entity.player.Player player) {
-        ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
-        if (head.is(PerAsperaAdAstraMod.HEADPHONES.get())) {
-            return true;
-        }
-        return ModList.get().isLoaded(HeadphonesItem.CURIOS_MODID) && CuriosBridge.isWearingHeadphones(player);
     }
 }

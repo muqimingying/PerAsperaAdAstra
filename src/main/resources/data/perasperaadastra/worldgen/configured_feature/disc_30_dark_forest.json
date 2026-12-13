@@ -1,0 +1,8 @@
+{
+  "type": "perasperaadastra:disc_chest",
+  "config": {
+    "table": "disc_30",
+    "mode": "under_mushroom",
+    "one_per_area": true
+  }
+}

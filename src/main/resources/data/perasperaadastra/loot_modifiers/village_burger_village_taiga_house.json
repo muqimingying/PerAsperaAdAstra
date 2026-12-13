@@ -1,7 +1,10 @@
 {
   "type": "neoforge:add_table",
   "conditions": [
-    { "type": "neoforge:loot_table_id", "loot_table_id": "minecraft:chests/village/village_taiga_house" }
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:chests/village/village_taiga_house"
+    }
   ],
   "table": "perasperaadastra:chests/village_burger"
 }

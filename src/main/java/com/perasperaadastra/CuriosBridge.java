@@ -6,8 +6,7 @@ import top.theillusivec4.curios.api.CuriosApi;
 /**
  * 与 Curios 的桥接层。
  * <p>
- * 这个类只在 {@code ModList.isLoaded("curios")} 为真时才会被加载，
- * 否则 JVM 不会触碰 CuriosApi，不会出现 NoClassDefFoundError。
+ * Curios 是本模组的必需前置（见 neoforge.mods.toml），所以这里可以直接调用 CuriosApi。
  */
 public final class CuriosBridge {
 

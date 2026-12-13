@@ -89,11 +89,10 @@ configurations {
 }
 
 dependencies {
-    // Curios 仅编译期引用：模组运行时不强制要求安装 Curios。
-    // 代码里用 ModList.isLoaded("curios") 守住，未安装时不会加载相关类。
-    compileOnly "maven.modrinth:curios:${curios_version}"
-    // 只在本机运行开发版游戏时带上 Curios，用来测试头饰栏；不会打进模组的 jar，也不会成为发布时的依赖
-    localRuntime "maven.modrinth:curios:${curios_version}"
+    // Curios 是本模组的必需前置（耳机只放在 Curios 的头饰栏里），所以这里是 implementation：
+    // 编译期、开发运行期都在，且 neoforge.mods.toml 里把 curios 声明为 required。
+    // 注意它不会被塞进模组的 jar，玩家需要自己安装 Curios。
+    implementation "maven.modrinth:curios:${curios_version}"
 }
 
 // 把 gradle.properties 里的占位符替换进 neoforge.mods.toml

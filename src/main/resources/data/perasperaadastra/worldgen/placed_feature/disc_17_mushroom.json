@@ -1,0 +1,12 @@
+{
+  "feature": "perasperaadastra:disc_17_mushroom",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 4
+    },
+    {
+      "type": "minecraft:in_square"
+    }
+  ]
+}

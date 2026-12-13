@@ -82,13 +82,14 @@ public class RecordPlayerRenderer implements BlockEntityRenderer<RecordPlayerBlo
     // ---- 防尘盖（像素）----
     /** 铰链在机身后缘，略低于机身顶面，这样盖子关上时底边贴着机身，不会看起来悬空。 */
     private static final float HINGE_Y = DECK_Y - 0.15F;
-    private static final float HINGE_Z = Z1 - 0.1F;
+    /** 铰链离后缘 0.7 像素：盖子立直后整块都落在自己的方块里，玩家才会被它挡住（碰撞范围出不了本格）。 */
+    private static final float HINGE_Z = Z1 - 0.7F;
     private static final float LID_LEN = 12.0F;
     private static final float LID_HEIGHT = 3.3F;
     private static final float LID_HALF_WIDTH = 7.0F;
     private static final float LID_THICKNESS = 0.3F;
-    /** 完全打开时转过的角度：接近竖直并略向后仰，仍留在方块范围内。 */
-    private static final float LID_OPEN_ANGLE = 100.0F;
+    /** 完全打开时转过的角度：正好竖直。再往后仰的话，盖子大部分会伸进后面的方块，玩家就能直接穿过去。 */
+    private static final float LID_OPEN_ANGLE = 90.0F;
 
     public RecordPlayerRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -239,15 +240,18 @@ public class RecordPlayerRenderer implements BlockEntityRenderer<RecordPlayerBlo
         box(plain, armPose, -0.2F, -0.2F, -ARM_LEN, 0.2F, 0.2F, 0.6F, BLACK, light, overlay);
         // 配重：缩短一些，后端不超过防尘盖的后壁，盖上盖子时不会穿出去
         box(plain, armPose, -0.5F, -0.5F, 0.6F, 0.5F, 0.5F, 1.0F, BLACK, light, overlay);
-        // 唱头
-        box(plain, armPose, -0.42F, -0.3F, -ARM_LEN - 0.8F, 0.42F, 0.25F, -ARM_LEN + 0.2F, BLACK, light, overlay);
-        // 唱针
-        box(plain, armPose, -0.08F, -0.8F, -ARM_LEN - 0.5F, 0.08F, -0.3F, -ARM_LEN - 0.3F, SILVER, light, overlay);
+        // 唱头：下面做成较厚的唱头壳，把唱针的大部分包在里面
+        box(plain, armPose, -0.42F, -0.62F, -ARM_LEN - 0.8F, 0.42F, 0.25F, -ARM_LEN + 0.2F, BLACK, light, overlay);
+        // 唱针：从唱头壳底面一直伸到唱片的盘面上。放下时尖端落在盘面高度，看着是"扎"在唱片上；
+        // 平时（搁在唱臂托上时）尖端正好搁在臂托顶面
+        box(plain, armPose, -0.08F, -1.45F, -ARM_LEN - 0.62F, 0.08F, -0.6F, -ARM_LEN - 0.42F, SILVER, light, overlay);
         poseStack.popPose();
 
         // ---- 唱臂托：不播放时唱臂停在上面 ----
-        box(plain, pose, PIVOT_X - 0.45F, DECK_Y, PIVOT_Z - ARM_LEN - 0.5F,
-                PIVOT_X + 0.45F, ARM_Y - 0.3F, PIVOT_Z - ARM_LEN + 0.1F, BLACK, light, overlay);
+        // 一根立柱，唱针放下时是插进柱子里的（柱子顶面高过唱针尖端 0.7 像素），
+        // 唱头壳底面比柱顶略高一点，不会和柱子穿在一起
+        box(plain, pose, PIVOT_X - 0.45F, DECK_Y, PIVOT_Z - ARM_LEN - 0.8F,
+                PIVOT_X + 0.45F, ARM_Y - 0.75F, PIVOT_Z - ARM_LEN + 0.2F, BLACK, light, overlay);
 
         // ---- 盘心封面：纯色几何全部写完之后才切换贴图 ----
         if (cover != null) {

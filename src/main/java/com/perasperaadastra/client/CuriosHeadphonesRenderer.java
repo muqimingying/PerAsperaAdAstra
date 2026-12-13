@@ -13,10 +13,9 @@ import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
 import top.theillusivec4.curios.api.client.ICurioRenderer;
 
 /**
- * 装了 Curios 时，耳机在「头饰」栏里，由 Curios 自己的渲染层调用这里。
+ * 耳机在 Curios 的「头饰」栏里，由 Curios 自己的渲染层调用这里。
  * <p>
  * 注册自定义渲染器之后，Curios 就不会再把耳机当成一个平面物品贴在头顶。
- * 本类引用了 Curios 的类，只有在 Curios 存在时才会被加载（见 PerAsperaAdAstraModClient）。
  */
 public class CuriosHeadphonesRenderer implements ICurioRenderer {
 
@@ -38,7 +37,18 @@ public class CuriosHeadphonesRenderer implements ICurioRenderer {
         LivingEntity entity = context.entity();
         poseStack.pushPose();
         HeadphonesModel.scaleForAge(poseStack, entity);
-        HeadphonesLayer.model().renderOn(poseStack, humanoid.head, buffer, packedLight);
+        model().renderOn(poseStack, humanoid.head, buffer, packedLight);
         poseStack.popPose();
     }
+
+    /** 烘焙好的耳机模型（所有玩家共用一份几何，渲染前只改姿态）。 */
+    public static HeadphonesModel model() {
+        if (MODEL == null) {
+            MODEL = new HeadphonesModel(net.minecraft.client.Minecraft.getInstance()
+                    .getEntityModels().bakeLayer(HeadphonesModel.LAYER));
+        }
+        return MODEL;
+    }
+
+    private static HeadphonesModel MODEL;
 }

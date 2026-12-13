@@ -51,6 +51,24 @@ public class PerAsperaAdAstraMod {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+    /** 唱片箱子地物（风袭砂砾丘陵、蘑菇岛、黑森林、大型橡树、末地小岛）。 */
+    public static final DeferredRegister<net.minecraft.world.level.levelgen.feature.Feature<?>> FEATURES =
+            DeferredRegister.create(Registries.FEATURE, MODID);
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.feature.Feature<?>, com.perasperaadastra.worldgen.DiscChestFeature> DISC_CHEST_FEATURE =
+            FEATURES.register("disc_chest", com.perasperaadastra.worldgen.DiscChestFeature::new);
+    /** 把唱片加进原版结构箱子的战利品修改器类型。 */
+    public static final DeferredRegister<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.loot.IGlobalLootModifier>> LOOT_MODIFIER_SERIALIZERS =
+            DeferredRegister.create(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MODID);
+    public static final DeferredHolder<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.loot.IGlobalLootModifier>, com.mojang.serialization.MapCodec<com.perasperaadastra.loot.DiscLootModifier>> DISC_CHEST_LOOT_MODIFIER =
+            LOOT_MODIFIER_SERIALIZERS.register("disc_chest", () -> com.perasperaadastra.loot.DiscLootModifier.CODEC);
+    /**
+     * 用 41 张唱片封面做成的画，每张都是 2×2 个方块大（一般房间只有 3 格高，4×4 的画放不下）。
+     * 每张画同时有一个单独的物品，见 {@link #PAINTING_ITEMS}，创造模式标签页里可以直接拿。
+     * <p>
+     * 注意：画的图案（PaintingVariant）和唱片歌曲一样是"数据包注册表"里的东西，不能在代码里注册，
+     * 只能提供数据文件 data/perasperaadastra/painting_variant/&lt;唱片id&gt;.json，
+     * 图案文件放在 assets/perasperaadastra/textures/painting/&lt;唱片id&gt;.png。
+     */
 
     // ===== 黑胶唱片机 =====
     public static final DeferredBlock<RecordPlayerBlock> RECORD_PLAYER = BLOCKS.register(
@@ -89,6 +107,13 @@ public class PerAsperaAdAstraMod {
             int finalColor = color;
             DOLL_ITEMS.add(ITEMS.register(colorIds[color], () -> new net.minecraft.world.item.BlockItem(DOLL.get(),
                     new Item.Properties()) {
+                // 五种毛色放下后是同一个方块，方块物品默认借用方块自己的名字（"白色小嗵玩偶"），
+                // 所以这里改成各用自己的翻译键：block.perasperaadastra.doll_gray 等。
+                @Override
+                public String getDescriptionId() {
+                    return "block." + MODID + "." + colorIds[finalColor];
+                }
+
                 // 放下去时带上自己的颜色
                 @Override
                 protected net.minecraft.world.level.block.state.BlockState getPlacementState(
@@ -103,6 +128,16 @@ public class PerAsperaAdAstraMod {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DollBlockEntity>> DOLL_BE =
             BLOCK_ENTITIES.register("doll",
                     () -> BlockEntityType.Builder.of(DollBlockEntity::new, DOLL.get()).build(null));
+
+    // ===== 驮箱骷髅马 =====
+    /** 风袭森林里的骷髅马，生下来就驮着一只装了《馬》唱片的箱子。 */
+    public static final DeferredHolder<EntityType<?>, EntityType<ChestedSkeletonHorse>> CHESTED_SKELETON_HORSE = ENTITIES.register(
+            "chested_skeleton_horse", () -> EntityType.Builder.of(ChestedSkeletonHorse::new, MobCategory.CREATURE)
+                    .sized(1.3965F, 1.6F)
+                    .eyeHeight(1.52F)
+                    .clientTrackingRange(10)
+                    .fireImmune()
+                    .build("chested_skeleton_horse"));
 
     // ===== 小嗵实体 =====
     /** 在森林里偶尔出现的小嗵。高约 0.6 格，不会挡路。 */
@@ -129,6 +164,15 @@ public class PerAsperaAdAstraMod {
         }
     }
 
+    /**
+     * 驮箱骷髅马的刷怪蛋。蛋壳是骨白色，斑点是深灰；
+     * 放出来的是原版那套驮箱马逻辑（身上带箱子，箱子里是《馬》）。
+     */
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> HORSE_SPAWN_EGG =
+            ITEMS.register("chested_skeleton_horse_spawn_egg",
+                    () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(
+                            CHESTED_SKELETON_HORSE, 0xE8E6DF, 0x4A4A46, new Item.Properties()));
+
     /** 小嗵受伤的声音。 */
     public static final DeferredHolder<SoundEvent, SoundEvent> DOLL_HURT = SOUND_EVENTS.register("doll_hurt",
             () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MODID, "doll_hurt")));
@@ -138,6 +182,17 @@ public class PerAsperaAdAstraMod {
     /** 小嗵死亡的声音。 */
     public static final DeferredHolder<SoundEvent, SoundEvent> DOLL_DEATH = SOUND_EVENTS.register("doll_death",
             () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MODID, "doll_death")));
+
+    /**
+     * 唱片机防尘盖打开/合上的声音。音效文件用的是原版箱子的那一组，
+     * 但事件是自己的，所以字幕显示"唱片机：打开防尘盖"，而不是"箱子：开启"。
+     */
+    public static final DeferredHolder<SoundEvent, SoundEvent> RECORD_PLAYER_LID_OPEN =
+            SOUND_EVENTS.register("record_player_lid_open",
+                    () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MODID, "record_player_lid_open")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> RECORD_PLAYER_LID_CLOSE =
+            SOUND_EVENTS.register("record_player_lid_close",
+                    () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MODID, "record_player_lid_close")));
 
     // ===== 汉堡 =====
     /** 吃了恢复 4.5 格饱食度（9 点），也是驯服小嗵用的食物。 */
@@ -179,6 +234,20 @@ public class PerAsperaAdAstraMod {
         }
     }
 
+    /**
+     * 创造栏里唱片的排列顺序：封面相同的排在一起，组内按唱片编号。
+     * 分组依据是封面图片的内容（{@code tools/gen-paintings.py} 用同一套分组合并画作），
+     * 其中 disc_07 的封面和 Live 场次那组不同，但按内容归进同一组。
+     */
+    private static final int[] TAB_ORDER = {
+            1,
+            2, 4, 6, 18, 27, 32, 33, 34,
+            3, 5, 7, 12, 15, 19, 21, 22, 24, 26, 28, 29, 31, 36,
+            8, 9, 10, 11, 13, 14, 16, 17, 20,
+            23, 25,
+            30, 35, 37, 38, 39,
+            40, 41};
+
     /** 创造模式标签页 */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB =
             CREATIVE_TABS.register("main", () -> CreativeModeTab.builder()
@@ -186,8 +255,9 @@ public class PerAsperaAdAstraMod {
                     .withTabsBefore(CreativeModeTabs.COMBAT)
                     .icon(() -> TAB_ICON.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
-                        for (DeferredItem<Item> item : DISC_ITEMS) {
-                            output.accept(item.get());
+                        // 按封面分组排：同一张专辑封面的几首歌挨在一起，创造栏里不会东一张西一张
+                        for (int disc : TAB_ORDER) {
+                            output.accept(DISC_ITEMS.get(disc - 1).get());
                         }
                         output.accept(RECORD_PLAYER_ITEM.get());
                         output.accept(HEADPHONES.get());
@@ -195,6 +265,7 @@ public class PerAsperaAdAstraMod {
                         for (DeferredItem<DollSpawnEggItem> egg : DOLL_SPAWN_EGGS) {
                             output.accept(egg.get());
                         }
+                        output.accept(HORSE_SPAWN_EGG.get());
                         for (DeferredItem<net.minecraft.world.item.BlockItem> doll : DOLL_ITEMS) {
                             output.accept(doll.get());
                         }
@@ -208,6 +279,8 @@ public class PerAsperaAdAstraMod {
         BLOCK_ENTITIES.register(modEventBus);
         ENTITIES.register(modEventBus);
         CREATIVE_TABS.register(modEventBus);
+        FEATURES.register(modEventBus);
+        LOOT_MODIFIER_SERIALIZERS.register(modEventBus);
 
         LOGGER.info("[Per Aspera] 循此苦旅，以达天际。{} 张唱片已就绪", Disc.ALL.size());
     }

@@ -1,5 +1,21 @@
 {
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "WRD",
+    "PPP"
+  ],
   "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "W": {
+      "item": "minecraft:white_wool"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
     "D": {
       "item": "minecraft:diamond"
     },
@@ -7,15 +23,8 @@
       "tag": "minecraft:planks"
     }
   },
-  "category": "misc",
   "result": {
-    "count": 1,
-    "id": "perasperaadastra:record_player"
-  },
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "PPP",
-    "PDP",
-    "PPP"
-  ]
+    "id": "perasperaadastra:record_player",
+    "count": 1
+  }
 }

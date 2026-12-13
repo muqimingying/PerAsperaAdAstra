@@ -1,0 +1,18 @@
+{
+  "type": "perasperaadastra:disc_chest",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:chests/jungle_temple"
+    }
+  ],
+  "chance": 0.3,
+  "tables": [
+    "disc_10",
+    "disc_11"
+  ],
+  "structures": [
+    "minecraft:jungle_temple"
+  ],
+  "structure_chance": 0.5
+}

@@ -1,0 +1,7 @@
+{
+	"variants": {
+		"default": "model"
+	},
+	"modelConfigs": [],
+	"variantMethod": "xaero.hud.minimap.radar.icon.definition.BuiltInRadarIconDefinitions.getVariant"
+}

@@ -1,0 +1,30 @@
+{
+	"variants": {
+		"default": "model"
+	},
+	"modelConfigs": [
+		{
+			"baseScale": 1.0,
+			"rotationY": 180,
+			"rotationX": 180,
+			"rotationZ": 0,
+			"offsetX": 0,
+			"offsetY": 0,
+			"modelPartsFields": [
+				"com.perasperaadastra.client.DollModel;doll"
+			],
+			"modelMainPartFieldAliases": [
+				"com.perasperaadastra.client.DollModel;doll"
+			],
+			"modelRootPath": [
+				[
+					"com.perasperaadastra.client.DollModel;root"
+				]
+			],
+			"renderingFullModel": false,
+			"modelPartsRotationReset": true,
+			"layersAllowed": true
+		}
+	],
+	"variantMethod": "xaero.hud.minimap.radar.icon.definition.BuiltInRadarIconDefinitions.getVariant"
+}

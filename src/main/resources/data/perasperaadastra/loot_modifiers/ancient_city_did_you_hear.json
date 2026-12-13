@@ -1,0 +1,13 @@
+{
+  "type": "perasperaadastra:disc_chest",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:chests/ancient_city"
+    }
+  ],
+  "chance": 0.1,
+  "tables": [
+    "disc_09"
+  ]
+}

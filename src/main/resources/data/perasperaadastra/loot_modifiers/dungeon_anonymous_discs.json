@@ -1,0 +1,13 @@
+{
+  "type": "perasperaadastra:disc_chest",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:chests/simple_dungeon"
+    }
+  ],
+  "chance": 0.4,
+  "tables": [
+    "anonymous_discs"
+  ]
+}

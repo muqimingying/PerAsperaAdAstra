@@ -1,0 +1,21 @@
+{
+  "type": "perasperaadastra:disc_chest",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:chests/end_city_treasure"
+    }
+  ],
+  "chance": 1.0,
+  "tables": [
+    "disc_37"
+  ],
+  "unique": true,
+  "structures": [
+    "minecraft:end_city"
+  ],
+  "structure_chance": 0.5,
+  "pieces": [
+    "ship"
+  ]
+}

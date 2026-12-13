@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_forest",
+  "features": "perasperaadastra:disc_38_large_oak",
+  "step": "top_layer_modification"
+}

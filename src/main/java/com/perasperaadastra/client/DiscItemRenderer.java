@@ -3,6 +3,7 @@ package com.perasperaadastra.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.math.Axis;
 import com.perasperaadastra.Disc;
 import com.perasperaadastra.DiscItem;
 import com.perasperaadastra.PerAsperaAdAstraMod;
@@ -35,7 +36,7 @@ import java.util.Map;
  * 唱片位于物品空间的 XY 平面上，封面朝向 +z。
  * <p>
  * 物品栏里有两种显示：默认显示这张唱片完整的方形封面；鼠标指着它并按住 Shift 时，才改用下面的 3D 黑胶模型。
- * 拿在手上、丢在地上、放进展示框时始终是 3D 黑胶。
+ * 拿在手上、丢在地上时始终是 3D 黑胶；放进展示框时显示完整封面。
  * 封面直接用原图贴上去，而不是先画进一张 16×16 的小图，因此清晰度只取决于封面文件本身。
  */
 public class DiscItemRenderer extends BlockEntityWithoutLevelRenderer {
@@ -71,6 +72,26 @@ public class DiscItemRenderer extends BlockEntityWithoutLevelRenderer {
                              MultiBufferSource buffer, int packedLight, int packedOverlay) {
         ResourceLocation cover = RecordPlayerRenderer.coverTexture(stack);
         if (cover == null) {
+            return;
+        }
+        // 展示框里显示完整封面，做法和原版平面物品放进展示框时完全一样：
+        // 把"左下角在原点、边长 1"的封面绕方块中心转 180°、放大 2 倍。
+        // 展示框自己会先把物品缩小到半格，这里放大 2 倍正好抵消，封面铺满整个方块
+        if (displayContext == ItemDisplayContext.FIXED) {
+            poseStack.pushPose();
+            poseStack.translate(0.5F, 0.5F, 0.5F);
+            poseStack.scale(2.0F, 2.0F, 2.0F);
+            // 展示框自己已经把物品转了 180°（ItemFrameRenderer 里 180 - yRot），原版平面物品的 fixed
+            // 变换里再转 180° 把封面正面对着人。少了这一步我们看的是封面背面，图案左右颠倒。
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+            poseStack.translate(-0.5F, -0.5F, -0.5F);
+            // 展示框里的物品是在整个场景最后一起画的，这里不能提前提交，也不能改光照设置，
+            // 否则同一面墙上其它展示框里的物品会被一起照亮。和原版一样只排队，由游戏统一绘制
+            BakedModel model = Minecraft.getInstance().getModelManager().getModel(coverModelLocation(stack));
+            List<BakedQuad> quads = model.getQuads(null, null, RandomSource.create(42L));
+            Minecraft.getInstance().getItemRenderer().renderQuadList(poseStack,
+                    buffer.getBuffer(Sheets.cutoutBlockSheet()), quads, stack, packedLight, packedOverlay);
+            poseStack.popPose();
             return;
         }
         // 物品栏里默认显示完整封面；只有鼠标正指着这一张、并且按住 Shift 时，才改用 3D 黑胶模型

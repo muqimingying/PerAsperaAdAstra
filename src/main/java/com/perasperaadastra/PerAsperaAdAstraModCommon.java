@@ -26,6 +26,7 @@ public class PerAsperaAdAstraModCommon {
     @SubscribeEvent
     static void onEntityAttributes(EntityAttributeCreationEvent event) {
         event.put(PerAsperaAdAstraMod.DOLL_ENTITY.get(), DollEntity.createAttributes().build());
+        event.put(PerAsperaAdAstraMod.CHESTED_SKELETON_HORSE.get(), ChestedSkeletonHorse.createAttributes().build());
     }
 
     /**
@@ -62,8 +63,7 @@ public class PerAsperaAdAstraModCommon {
     /** 诊断用：玩家进入世界时，把服务端上该玩家的 Curios 栏位情况写进日志。 */
     @SubscribeEvent
     static void onPlayerJoinLevel(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
-        if (!event.getLevel().isClientSide && event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player
-                && net.neoforged.fml.ModList.get().isLoaded(HeadphonesItem.CURIOS_MODID)) {
+        if (!event.getLevel().isClientSide && event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
             PerAsperaAdAstraMod.LOGGER.info("[Per Aspera] 玩家进入世界，服务端栏位：{}", CuriosBridge.describe(player));
         }
     }
@@ -76,6 +76,10 @@ public class PerAsperaAdAstraModCommon {
     static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {
         event.register(PerAsperaAdAstraMod.DOLL_ENTITY.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Animal::checkAnimalSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        // 驮箱骷髅马：站在实心的地面上就能生成（和原版马一样要求够亮）
+        event.register(PerAsperaAdAstraMod.CHESTED_SKELETON_HORSE.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, net.minecraft.world.entity.Mob::checkMobSpawnRules,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 }

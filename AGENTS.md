@@ -62,11 +62,13 @@
 7. **单声道 / 立体声是两套文件**：`disc_NN.ogg`（单声道，默认）与 `disc_NN_stereo.ogg`
    （立体声，戴耳机时播放）。新增歌曲必须两个都生成，否则 `HeadphoneSoundHandler`
    的替换会静默失败、回退到单声道。
-8. **Curios 是 `compileOnly`**，运行时可能不存在。任何 Curios 类的调用必须满足两个条件：
-   先用 `ModList.get().isLoaded("curios")` 判断，再把实际调用隔离在 `CuriosBridge` 这类
-   独立类里，否则未安装时会出现 `NoClassDefFoundError`。
-9. Curios 槽位靠物品标签声明，不需要写代码：`data/curios/tags/item/head.json`。
-   注意 1.21 的目录是单数 `tags/item/`。
+8. **Curios 是必需前置**（`implementation` + mods.toml 里 `required`）。可以直接调用
+   Curios 的类，不需要 `ModList.isLoaded` 守卫；但仍把实际调用集中在 `CuriosBridge` 里，
+   别把 Curios 类型撒到各处。
+9. 耳机只能进 Curios 头饰栏，`HeadphonesItem#canEquip` 恒为 `false`。
+   不要恢复"没装 Curios 就装备到原版头盔位"的退化路径，也不要为头盔位写渲染层。
+10. Curios 槽位靠物品标签声明，不需要写代码：`data/curios/tags/item/head.json`。
+    注意 1.21 的目录是单数 `tags/item/`。
 
 ## 四、改动纪律
 
@@ -87,8 +89,9 @@
 ## 六、交付前自检
 
 - [ ] `gradlew build` 通过
-- [ ] 产物 `build/libs/perasperaadastra-0.1.0.jar` 存在
+- [ ] 产物 `build/libs/perasperaadastra-<版本号>.jar` 存在
 - [ ] 新增内容在创造模式标签页可见
 - [ ] 有配方、有掉落物、有中英文翻译
 - [ ] 唱片同时有 `disc_NN.ogg` 与 `disc_NN_stereo.ogg`
-- [ ] 涉及 Curios 的代码有 `ModList.isLoaded` 守卫
+- [ ] `neoforge.mods.toml` 里 `curios` 仍是 `required`
+- [ ] 没有残留"原版头盔位放耳机"的路径

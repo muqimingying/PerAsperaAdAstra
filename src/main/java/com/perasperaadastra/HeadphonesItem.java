@@ -16,16 +16,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.neoforged.fml.ModList;
 
 import java.util.List;
 
 /**
  * 耳机。
  * <p>
- * 装了 Curios 时只能放进「头饰」栏（由 {@code data/curios/tags/item/head.json` 声明），
- * 此时禁止塞进原版头盔位，避免同一个物品有两个入口。
- * 没装 Curios 时退化为头盔位装备，右键即可戴上。
+ * Curios 是本模组的必需前置，耳机只能放进「头饰」栏
+ * （由 {@code data/curios/tags/item/head.json} 声明），原版头盔位一律不接受。
  * <p>
  * 戴上之前要先绑定一台唱片机：拿着耳机、按住 Shift 右键唱片机（见 {@code RecordPlayerBlock}）。
  * 绑定后戴着它，这台唱片机播出的唱片才是双声道（见 {@code HeadphoneSoundHandler}）；
@@ -33,7 +31,6 @@ import java.util.List;
  */
 public class HeadphonesItem extends Item implements Equipable {
 
-    public static final String CURIOS_MODID = "curios";
     /** 绑定信息存在物品自带的"自定义数据"里：这两个键是唱片机的坐标和所在的维度。 */
     private static final String TAG_POS = "BoundRecordPlayer";
     private static final String TAG_DIMENSION = "BoundDimension";
@@ -47,37 +44,25 @@ public class HeadphonesItem extends Item implements Equipable {
         return EquipmentSlot.HEAD;
     }
 
-    /**
-     * 原版头盔位是否接受该物品。装了 Curios 就一律拒绝，
-     * 因为此时它属于 Curios 的头饰栏。
-     */
+    /** 原版头盔位一律拒绝：耳机属于 Curios 的头饰栏，只有一个入口。 */
     @Override
     public boolean canEquip(ItemStack stack, EquipmentSlot slot, LivingEntity entity) {
-        if (ModList.get().isLoaded(CURIOS_MODID)) {
-            return false;
-        }
-        return slot == EquipmentSlot.HEAD;
+        return false;
     }
 
-    /**
-     * 右键行为：无 Curios 时直接穿到头盔位；有 Curios 时直接戴进 Curios 的头饰栏。
-     */
+    /** 右键行为：直接戴进 Curios 的头饰栏。 */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
-        if (ModList.get().isLoaded(CURIOS_MODID)) {
-            // 装了 Curios：右键直接戴进头饰栏，不需要打开 Curios 的界面。
-            net.minecraft.world.item.ItemStack stack = player.getItemInHand(usedHand);
-            if (level.isClientSide) {
-                return InteractionResultHolder.success(stack);
-            }
-            if (CuriosBridge.equipToHeadSlot(player, stack)) {
-                stack.shrink(1);
-                return InteractionResultHolder.consume(stack);
-            }
-            PerAsperaAdAstraMod.LOGGER.info("[Per Aspera] 耳机没能戴进 Curios 头饰栏：{}", CuriosBridge.describe(player));
-            return InteractionResultHolder.pass(stack);
+        ItemStack stack = player.getItemInHand(usedHand);
+        if (level.isClientSide) {
+            return InteractionResultHolder.success(stack);
         }
-        return Equipable.super.swapWithEquipmentSlot(this, level, player, usedHand);
+        if (CuriosBridge.equipToHeadSlot(player, stack)) {
+            stack.shrink(1);
+            return InteractionResultHolder.consume(stack);
+        }
+        PerAsperaAdAstraMod.LOGGER.info("[Per Aspera] 耳机没能戴进 Curios 头饰栏：{}", CuriosBridge.describe(player));
+        return InteractionResultHolder.pass(stack);
     }
 
     /** 把这副耳机绑定到某台唱片机。 */

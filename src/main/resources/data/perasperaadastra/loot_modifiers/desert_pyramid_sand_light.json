@@ -1,0 +1,17 @@
+{
+  "type": "perasperaadastra:disc_chest",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:chests/desert_pyramid"
+    }
+  ],
+  "chance": 1.0,
+  "tables": [
+    "disc_20"
+  ],
+  "unique": true,
+  "structures": [
+    "minecraft:desert_pyramid"
+  ]
+}

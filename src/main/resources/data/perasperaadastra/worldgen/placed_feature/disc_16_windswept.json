@@ -1,0 +1,12 @@
+{
+  "feature": "perasperaadastra:disc_16_windswept",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 16
+    },
+    {
+      "type": "minecraft:in_square"
+    }
+  ]
+}

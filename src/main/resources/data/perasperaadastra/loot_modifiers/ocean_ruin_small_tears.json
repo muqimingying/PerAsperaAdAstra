@@ -1,0 +1,18 @@
+{
+  "type": "perasperaadastra:disc_chest",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:chests/underwater_ruin_small"
+    }
+  ],
+  "chance": 0.75,
+  "tables": [
+    "disc_13"
+  ],
+  "unique": true,
+  "structures": [
+    "minecraft:underwater_ruin_cold",
+    "minecraft:underwater_ruin_warm"
+  ]
+}

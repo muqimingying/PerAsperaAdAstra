@@ -1,0 +1,13 @@
+{
+  "type": "perasperaadastra:disc_chest",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:chests/nether_bridge"
+    }
+  ],
+  "chance": 0.5,
+  "tables": [
+    "disc_01"
+  ]
+}
