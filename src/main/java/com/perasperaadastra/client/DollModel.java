@@ -22,7 +22,7 @@ import net.minecraft.util.Mth;
  * <p>
  * 脸上只有两只黑眼睛和一条平平的嘴，都贴在最宽那一层的正面上，那一面是平的。
  * <p>
- * 五官、角、手、腿全部挂在 {@code body} 这一个部件下面（没有尾巴）：
+ * 五官、角、手、腿、尾巴全部挂在 {@code body} 这一个部件下面：
  * 身体呼吸时放大缩小、待机时左右摇晃，它们都会一起动，不会留在原地。
  * <p>
  * 角（三棱锥）不是方盒，游戏自带的模型部件只会画方盒，所以它在 {@link #render} 里用顶点直接画，位置跟着自己的部件走。
@@ -90,6 +90,7 @@ public class DollModel {
     private final ModelPart eyeLeft;
     private final ModelPart eyeRight;
     private final ModelPart mouth;
+    private final ModelPart tail;
 
     public DollModel(ModelPart root) {
         this.root = root;
@@ -105,6 +106,7 @@ public class DollModel {
         this.eyeLeft = this.body.getChild("eye_left");
         this.eyeRight = this.body.getChild("eye_right");
         this.mouth = this.body.getChild("mouth");
+        this.tail = this.body.getChild("tail");
     }
 
     private static CubeListBuilder cream(float x, float y, float z, float w, float h, float d) {
@@ -162,6 +164,10 @@ public class DollModel {
         body.addOrReplaceChild("leg_right", cream(-0.5F, -2.3F, -0.5F, 1.0F, 1.9F, 1.0F)
                         .texOffs(CREAM_U, CREAM_V + 5).addBox(-0.65F, -2.6F, -0.8F, 1.3F, 0.7F, 1.3F),
                 PartPose.offset(1.7F, 2.6F, 0.9F));
+
+        // ---- 尾巴 ----
+        body.addOrReplaceChild("tail", cream(-0.65F, 0.0F, 0.0F, 1.3F, 1.1F, 1.0F),
+                PartPose.offsetAndRotation(0.0F, 2.1F, 2.9F, 0.0F, 0.0F, 0.0F));
 
         return LayerDefinition.create(mesh, 64, 64);
     }
@@ -224,6 +230,9 @@ public class DollModel {
 
         // 眼睛和嘴
         this.eyeLeft.yScale = this.eyeRight.yScale = 1.0F - 0.9F * blink;
+
+        // 尾巴
+        this.tail.xRot = Mth.sin(time * 0.13F) * 0.25F;
     }
 
     /** 绘制整个玩偶。 */
