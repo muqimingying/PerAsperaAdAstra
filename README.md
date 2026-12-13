@@ -100,14 +100,6 @@ Curios 9.x 起，槽位归属改由数据包声明，模组自带的 Curios 数�
 Curios 在 `build.gradle` 里是 `compileOnly`（坐标 `maven.modrinth:curios:9.6.1+1.21.1`）
 加 `localRuntime`（只在开发客户端里跑，方便调试），不随模组打包，运行时不强制安装。
 
-### 192 kHz 的真实收益
-
-管线是透传的，但终点是声卡：OpenAL Soft 会把缓冲重采样到设备实际采样率（多数 48 kHz），
-默认用的是线性插值。也就是说 48 kHz 设备上播 192 kHz 文件，得到的是「192 kHz 解码 + 线性降采样」，
-比直接用 48 kHz 母带多 4 倍解码和 4 倍内存，听感没有提升。**除非你的 DAC 真的跑 192 kHz，否则用 48 kHz。**
-想改 OpenAL 的重采样质量，可在 `%APPDATA%\.minecraft\alsoft.ini` 里写 `resampler=bsinc24`。
-
-
 ## 目录说明
 
 ```
