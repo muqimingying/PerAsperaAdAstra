@@ -27,20 +27,6 @@ Minecraft **1.21.1** + **NeoForge 21.1.268** 模组。
 | 采样率 | `SoundBuffer` 把 `format.getSampleRate()` 原样传给 `alBufferData`，**不重采样**，192 kHz 可透传 |
 | 播放方式 | `sounds.json` 写 `"stream": true`，走 `Library.Pool.STREAMING` 流式解码 |
 
-### 缓冲与开销（`Channel.java` 实测）
-
-`attachBufferStream` 用 `calculateBufferSize(format, 1)` = **1 秒音频**为一个缓冲区，一次压 4 个。
-所以每张正在播放的唱片占 `采样率 × 声道 × 2 字节 × 4`：
-
-| 采样率 | 单缓冲 | 4 缓冲 | 每秒解码量 |
-|---|---|---|---|
-| 48 kHz | 192 KB | 768 KB | 192 KB |
-| 96 kHz | 384 KB | 1.5 MB | 384 KB |
-| 192 kHz | 768 KB | **3 MB** | **768 KB** |
-
-而且 `stream: true` 不是可选项：不写它整首歌会一次性解码进内存，192 kHz/立体声约 768 KB/s，
-一首 7 分钟的歌就是 322 MB。
-
 ### 单声道 / 立体声双版本
 
 每首歌在 `assets/perasperaadastra/sounds/` 下有两个文件：
