@@ -22,7 +22,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 玩偶：一个可以摆在方块上的小摆件。放下去时脸朝着玩家，
- * 右键点它会往上跳一下并叫一声。外形由客户端的 {@code DollRenderer} 绘制。
+ * 右键点它会叫一声。外形由客户端的 {@code DollRenderer} 绘制。
  */
 public class DollBlock extends Block implements EntityBlock {
 

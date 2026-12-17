@@ -105,11 +105,11 @@ public class RecordPlayerRenderer implements BlockEntityRenderer<RecordPlayerBlo
         // 方块状态里的 has_record 是最可靠的信号：只要它变成 false，就算物品数据还没同步到，也不画唱片。
         // 这样取出唱片后，盘面上的黑胶、转动和唱针都会立刻恢复原状。
         ItemStack record = be.getBlockState().getValue(RecordPlayerBlock.HAS_RECORD) ? be.getTheItem() : ItemStack.EMPTY;
-        boolean playing = !record.isEmpty();
+        boolean hasRecord = !record.isEmpty();
+        // 唱片还在机器里、但这一遍已经放完了：唱臂抬回托架，黑胶停在最后一圈不再转
+        boolean playedOut = hasRecord && be.isClientPlayedOut();
+        boolean playing = hasRecord && !playedOut;
         long now = level.getGameTime();
-        if (playing && be.clientSongStartGameTime() < 0L) {
-            be.initClientAnimation(now);
-        }
 
         // 唱针的动作分三步：先抬起，再平移到目标位置上方，最后放下（插入）。
         // 放入唱片时从唱臂托移向唱片，取出唱片时按同样的三步移回来。
@@ -141,12 +141,22 @@ public class RecordPlayerRenderer implements BlockEntityRenderer<RecordPlayerBlo
         float progress = 0.0F;
         float spin = 0.0F;
         ResourceLocation cover = null;
-        if (playing) {
+        if (hasRecord) {
             float seconds = JukeboxSong.fromStack(level.registryAccess(), record)
                     .map(song -> song.value().lengthInSeconds()).orElse(200.0F);
-            long elapsed = Math.max(0L, now - be.clientSongStartGameTime());
-            float ticks = Mth.clamp(elapsed + partialTick, 0.0F, seconds * 20.0F);
-            progress = seconds <= 0.0F ? 1.0F : Mth.clamp(ticks / (seconds * 20.0F), 0.0F, 1.0F);
+            float totalTicks = seconds * 20.0F;
+            float ticks;
+            if (playedOut) {
+                // 放完了：停在最后一圈的角度（和放完那一刻正好接上），唱针也留在线圈尽头
+                ticks = totalTicks;
+                progress = 1.0F;
+            } else {
+                // 动画从音乐真正开始播放那一刻数起；还没开始（唱针正在落下）时停在 0
+                long startGameTime = be.clientSongStartGameTime();
+                long elapsed = startGameTime < 0L ? 0L : Math.max(0L, now - startGameTime);
+                ticks = Mth.clamp(elapsed + partialTick, 0.0F, totalTicks);
+                progress = seconds <= 0.0F ? 1.0F : Mth.clamp(ticks / totalTicks, 0.0F, 1.0F);
+            }
             // 每刻 10° 是真实的 33⅓ 转，在方块尺寸下显得太急，这里放慢一半。
             spin = (ticks * RPM * 3.0F / 20.0F) % 360.0F;
             cover = coverTexture(record);
@@ -495,7 +505,7 @@ public class RecordPlayerRenderer implements BlockEntityRenderer<RecordPlayerBlo
         }
     }
 
-    /** 方块实体默认只在 64 格内渲染，这台唱片机不需要更远。 */
+    /** 这台唱片机的转盘和唱臂在 96 格内都还看得清，比默认的 64 格稍远一点。 */
     @Override
     public int getViewDistance() {
         return 96;

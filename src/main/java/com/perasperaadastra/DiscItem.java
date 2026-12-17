@@ -4,9 +4,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 
-import java.util.List;
 
 /**
  * 黑胶唱片。
@@ -34,9 +32,5 @@ public class DiscItem extends Item {
         return super.getName(stack).copy().withStyle(ChatFormatting.AQUA);
     }
 
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
-        // 曲名只显示一遍，由唱片自带的"可放入唱片机"信息按原版唱片的样式给出，这里不再重复添加
-    }
+
 }

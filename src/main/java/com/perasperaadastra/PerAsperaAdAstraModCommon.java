@@ -60,14 +60,6 @@ public class PerAsperaAdAstraModCommon {
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
     }
 
-    /** 诊断用：玩家进入世界时，把服务端上该玩家的 Curios 栏位情况写进日志。 */
-    @SubscribeEvent
-    static void onPlayerJoinLevel(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
-        if (!event.getLevel().isClientSide && event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
-            PerAsperaAdAstraMod.LOGGER.info("[Per Aspera] 玩家进入世界，服务端栏位：{}", CuriosBridge.describe(player));
-        }
-    }
-
     /**
      * 小嗵只生成在 solid 地面上，要求和原版动物一样有足够的光。
      * 生成在哪些生物群系、概率多大，由 data/perasperaadastra/neoforge/biome_modifier/doll_spawns.json 决定。

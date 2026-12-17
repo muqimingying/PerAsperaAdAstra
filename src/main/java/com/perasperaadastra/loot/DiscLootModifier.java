@@ -121,8 +121,10 @@ public class DiscLootModifier extends LootModifier {
             return generatedLoot;
         }
 
-        // 一个结构只能出一张：先到先得，后来打开的箱子什么都拿不到
-        if (this.unique && !data.claim(structureKey + "|unique|" + table)) {
+        // 一个结构只能出一张：先到先得，后来打开的箱子什么都拿不到。
+        // 键用的是整张 tables 列表而不是这一次抽到的那张：tables 写了多张时（例如林地府邸的佐子/阿姐鼓），
+        // 不同箱子抽到不同的歌也必须共用同一个名额；而末地城的两张唱片是两个不同的修改器（tables 不同），名额互不影响。
+        if (this.unique && !data.claim(structureKey + "|unique|" + String.join(",", this.tables))) {
             return generatedLoot;
         }
 

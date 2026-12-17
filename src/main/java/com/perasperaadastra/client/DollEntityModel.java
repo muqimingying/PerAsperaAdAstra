@@ -24,7 +24,7 @@ public class DollEntityModel extends EntityModel<DollEntity> {
                           float ageInTicks, float netHeadYaw, float headPitch) {
         // 腿摆动的幅度随速度变化；速度很小时当作站着不动
         float swing = Mth.clamp(limbSwingAmount * 1.6F, 0.0F, 1.0F);
-        this.doll.setupAnim(ageInTicks, -1.0F, limbSwing, swing, entity.isOrderedToSit());
+        this.doll.setupAnim(ageInTicks, limbSwing, swing, entity.isOrderedToSit());
     }
 
     @Override

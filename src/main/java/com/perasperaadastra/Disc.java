@@ -54,9 +54,4 @@ public record Disc(String id, String title, String artist, float seconds) {
             new Disc("disc_41", "阿姐鼓", "森川", 214.1F)
     );
 
-    /** 物品名：唱片 · 曲名 */
-    public String itemNameKey() { return "item.perasperaadastra." + this.id; }
-
-    /** 播放时的曲名提示：曲名 — 艺人 */
-    public String songNameKey() { return "jukebox_song.perasperaadastra." + this.id; }
 }

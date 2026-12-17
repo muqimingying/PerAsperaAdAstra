@@ -11,6 +11,7 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 
@@ -31,6 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * </ul>
  * 箱子的内容物是一张必定出唱片的战利品表，所以箱子里必然有这张唱片。
  */
+@net.neoforged.fml.common.EventBusSubscriber(modid = com.perasperaadastra.PerAsperaAdAstraMod.MODID)
 public class DiscChestFeature extends Feature<DiscChestConfiguration> {
 
     /** "一片区域只能有一个"用的区域边长（方块）。512×512 约等于一座中等大小的蘑菇岛。 */
@@ -38,9 +40,42 @@ public class DiscChestFeature extends Feature<DiscChestConfiguration> {
     private static final int AREA_SHIFT = Integer.numberOfTrailingZeros(AREA_SIZE);
     private static final double LARGE_OAK_CHANCE = 0.3;
     private static final double SURFACE_CHANCE = 0.02;
+    /** 存档里"区域已占"记录的键前缀：area|<维度>|<区域与唱片> */
+    private static final String AREA_DATA_PREFIX = "area|";
 
-    /** 已经放过的区域。按 "维度:区域坐标:唱片" 记录，一个区域同一张唱片只放一次。 */
-    private static final Set<String> CLAIMED_AREAS = ConcurrentHashMap.newKeySet();
+    /**
+     * 已经放过的区域。按 "维度 → {区域坐标:唱片}" 记录，一个区域同一张唱片只放一次。
+     * 世界生成跑在别的线程上，这里先在内存里占位（{@link ConcurrentHashMap}），
+     * 再交给主线程写进存档（{@link com.perasperaadastra.loot.DiscLootData}），服务器重启后也能读回来。
+     */
+    private static final Map<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>, Set<String>> CLAIMED_AREAS =
+            new ConcurrentHashMap<>();
+
+    /** 服务器关闭或切换存档时清空内存里的记录；下次加载主世界时会从存档读回来。 */
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        CLAIMED_AREAS.clear();
+    }
+
+    /** 加载主世界时，把上次存档里记下的区域占用读回内存，服务器重启后同一片区域不会再出第二只。 */
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void onLevelLoad(net.neoforged.neoforge.event.level.LevelEvent.Load event) {
+        if (!(event.getLevel() instanceof net.minecraft.server.level.ServerLevel serverLevel)
+                || serverLevel != serverLevel.getServer().overworld()) {
+            return;
+        }
+        for (String key : com.perasperaadastra.loot.DiscLootData.get(serverLevel).keysWithPrefix(AREA_DATA_PREFIX)) {
+            String[] parts = key.split("\\|", 3);
+            if (parts.length != 3) {
+                continue;
+            }
+            ResourceLocation dimId = ResourceLocation.tryParse(parts[1]);
+            if (dimId != null) {
+                CLAIMED_AREAS.computeIfAbsent(ResourceKey.create(Registries.DIMENSION, dimId), k -> ConcurrentHashMap.newKeySet())
+                        .add(parts[2]);
+            }
+        }
+    }
 
     public DiscChestFeature() {
         super(DiscChestConfiguration.CODEC);
@@ -69,16 +104,51 @@ public class DiscChestFeature extends Feature<DiscChestConfiguration> {
             return false;
         }
 
-        if (config.onePerArea() && !claimArea(level, chestPos, config.table())) {
+        // 先原子地占住这块区域（生成线程不止一个，检查和占位必须一步完成）；箱子没放成就让出来
+        if (config.onePerArea() && !tryClaimArea(level, chestPos, config.table())) {
             return false;
         }
-        return placeChest(level, chestPos, config.table(), random);
+        if (!placeChest(level, chestPos, config.table(), random)) {
+            if (config.onePerArea()) {
+                releaseArea(level, chestPos, config.table());
+            }
+            return false;
+        }
+        if (config.onePerArea()) {
+            saveAreaClaim(level, chestPos, config.table());
+        }
+        return true;
     }
 
-    private static boolean claimArea(WorldGenLevel level, BlockPos pos, String table) {
-        String key = level.getLevel().dimension().location() + ":"
-                + (pos.getX() >> AREA_SHIFT) + "," + (pos.getZ() >> AREA_SHIFT) + ":" + table;
-        return CLAIMED_AREAS.add(key);
+    private static String areaKey(BlockPos pos, String table) {
+        return (pos.getX() >> AREA_SHIFT) + "," + (pos.getZ() >> AREA_SHIFT) + ":" + table;
+    }
+
+    /** 占住这块区域；已经被占（或被别的生成线程抢先占住）时返回 false。 */
+    private static boolean tryClaimArea(WorldGenLevel level, BlockPos pos, String table) {
+        Set<String> areas = CLAIMED_AREAS.computeIfAbsent(level.getLevel().dimension(), key -> ConcurrentHashMap.newKeySet());
+        return areas.add(areaKey(pos, table));
+    }
+
+    /** 箱子没放成，把刚才占的区域让出来。 */
+    private static void releaseArea(WorldGenLevel level, BlockPos pos, String table) {
+        Set<String> areas = CLAIMED_AREAS.get(level.getLevel().dimension());
+        if (areas != null) {
+            areas.remove(areaKey(pos, table));
+        }
+    }
+
+    /** 把占位写进存档。世界生成跑在别的线程上，交给主线程去写。 */
+    private static void saveAreaClaim(WorldGenLevel level, BlockPos pos, String table) {
+        net.minecraft.server.level.ServerLevel serverLevel = level.getLevel();
+        String key = AREA_DATA_PREFIX + serverLevel.dimension().location() + "|" + areaKey(pos, table);
+        serverLevel.getServer().execute(() -> {
+            try {
+                com.perasperaadastra.loot.DiscLootData.get(serverLevel.getServer().overworld()).claim(key);
+            } catch (RuntimeException ignored) {
+                // 服务器正在关闭时可能写不进去，忽略即可
+            }
+        });
     }
 
     /** 从地表往下数 5~14 格，找到一串连续三格实心方块，把最下面那格换成箱子。 */
@@ -108,26 +178,25 @@ public class DiscChestFeature extends Feature<DiscChestConfiguration> {
     private static BlockPos findUnderMushroom(WorldGenLevel level, BlockPos origin, BlockPos.MutableBlockPos cursor) {
         ChunkPos chunk = new ChunkPos(origin);
         int minY = level.getMinBuildHeight() + 1;
+        int maxY = level.getMaxBuildHeight() - 2;
         for (int dx = 0; dx < 16; dx++) {
             for (int dz = 0; dz < 16; dz++) {
                 int x = chunk.getMinBlockX() + dx;
                 int z = chunk.getMinBlockZ() + dz;
-                for (int y = level.getMaxBuildHeight() - 2; y > minY; y--) {
-                    cursor.set(x, y, z);
-                    if (!isMushroom(level.getBlockState(cursor))) {
-                        continue;
-                    }
-                    // 找到菌柄顶端，往下走到菌柄底部；至少要有 4 格高才算巨型蘑菇
-                    int base = y;
-                    int height = 0;
-                    while (base > minY && isMushroom(level.getBlockState(cursor.set(x, base, z)))) {
-                        base--;
-                        height++;
-                    }
-                    if (height >= 4 && isGround(level.getBlockState(cursor.set(x, base, z)))) {
-                        return new BlockPos(x, base, z);
-                    }
-                    break;
+                int top = Math.min(maxY, topNonAir(level, x, z, cursor));
+                // 绝大部分柱子的最上面一格不是巨型蘑菇（只是树叶、草之类），直接跳过，不用整列往下扫
+                if (!isMushroom(level.getBlockState(cursor.set(x, top, z)))) {
+                    continue;
+                }
+                // 从菌盖/菌柄顶部往下走到菌柄底部；至少要有 4 格高才算巨型蘑菇
+                int base = top;
+                int height = 0;
+                while (base > minY && isMushroom(level.getBlockState(cursor.set(x, base, z)))) {
+                    base--;
+                    height++;
+                }
+                if (height >= 4 && isGround(level.getBlockState(cursor.set(x, base, z)))) {
+                    return new BlockPos(x, base, z);
                 }
             }
         }
@@ -257,9 +326,22 @@ public class DiscChestFeature extends Feature<DiscChestConfiguration> {
         return cache.computeIfAbsent(key, k -> level.getChunk(x >> 4, z >> 4, ChunkStatus.EMPTY, false) != null);
     }
 
-    /** 这一列从上往下第一个不是空气的方块的 y。 */
+    /**
+     * 这一列从上往下第一个不是空气的方块的 y。
+     * 先问这一列的高度图（世界生成期间放上去的方块也会更新它），从那个高度开始往下找，
+     * 不再从世界顶部一路扫到底；读不到高度图的列才退回整列扫描。
+     */
     private static int topNonAir(WorldGenLevel level, int x, int z, BlockPos.MutableBlockPos cursor) {
-        for (int y = level.getMaxBuildHeight() - 1; y > level.getMinBuildHeight(); y--) {
+        int y = level.getMaxBuildHeight() - 1;
+        var chunk = level.getChunk(x >> 4, z >> 4, ChunkStatus.EMPTY, false);
+        if (chunk != null) {
+            try {
+                y = Math.min(y, chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x & 15, z & 15));
+            } catch (NullPointerException ignored) {
+                // 这个区块还没有高度图（例如旁边尚未生成的区块），退回整列扫描
+            }
+        }
+        for (; y > level.getMinBuildHeight(); y--) {
             if (!level.getBlockState(cursor.set(x, y, z)).isAir()) {
                 return y;
             }

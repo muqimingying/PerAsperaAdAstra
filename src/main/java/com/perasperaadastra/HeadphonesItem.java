@@ -58,7 +58,8 @@ public class HeadphonesItem extends Item implements Equipable {
             return InteractionResultHolder.success(stack);
         }
         if (CuriosBridge.equipToHeadSlot(player, stack)) {
-            stack.shrink(1);
+            // 创造模式不消耗（和原版方块、道具一致）
+            stack.consume(1, player);
             return InteractionResultHolder.consume(stack);
         }
         PerAsperaAdAstraMod.LOGGER.info("[Per Aspera] 耳机没能戴进 Curios 头饰栏：{}", CuriosBridge.describe(player));
@@ -81,12 +82,17 @@ public class HeadphonesItem extends Item implements Equipable {
         stack.set(DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
     }
 
-    /** 这副耳机是否绑定在这个维度的这个位置上。 */
+    /** 这副耳机是否绑定在这个维度的这个位置上（只读，不复制物品数据；每刻都会调，要快）。 */
     public static boolean isBoundTo(ItemStack stack, ResourceKey<Level> dimension, BlockPos pos) {
-        int[] bound = data(stack).getIntArray(TAG_POS);
+        net.minecraft.world.item.component.CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        if (customData == null) {
+            return false;
+        }
+        CompoundTag tag = customData.getUnsafe();
+        int[] bound = tag.getIntArray(TAG_POS);
         return bound.length == 3
                 && bound[0] == pos.getX() && bound[1] == pos.getY() && bound[2] == pos.getZ()
-                && dimension.location().toString().equals(data(stack).getString(TAG_DIMENSION));
+                && dimension.location().toString().equals(tag.getString(TAG_DIMENSION));
     }
 
     private static CompoundTag data(ItemStack stack) {
@@ -104,6 +110,7 @@ public class HeadphonesItem extends Item implements Equipable {
     }
 
     private static boolean isBound(ItemStack stack) {
-        return data(stack).getIntArray(TAG_POS).length == 3;
+        net.minecraft.world.item.component.CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        return customData != null && customData.getUnsafe().getIntArray(TAG_POS).length == 3;
     }
 }

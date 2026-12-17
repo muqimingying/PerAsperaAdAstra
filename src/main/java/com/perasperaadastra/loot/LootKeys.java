@@ -67,6 +67,10 @@ final class LootKeys {
         return null;
     }
 
+    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("PerAspera/Loot");
+    /** 反射失败只提醒一次，免得每开一只箱子刷一行。 */
+    private static boolean warnedTemplateField;
+
     /** 模板结构片段的模板名（原版把字段设成了 protected，只能反射读） */
     static String templateName(StructurePiece piece) {
         if (!(piece instanceof TemplateStructurePiece templatePiece)) {
@@ -77,6 +81,11 @@ final class LootKeys {
             field.setAccessible(true);
             return (String) field.get(templatePiece);
         } catch (ReflectiveOperationException e) {
+            if (!warnedTemplateField) {
+                warnedTemplateField = true;
+                LOGGER.warn("[Per Aspera] 读不到 TemplateStructurePiece.templateName（{}），"
+                        + "loot_modifiers 里的 pieces 过滤将全部失效，例如末地船的《宝船》不会出现", e.toString());
+            }
             return null;
         }
     }
@@ -87,14 +96,15 @@ final class LootKeys {
         }
         BlockPos best = null;
         for (BlockPos p : BlockPos.betweenClosed(pos.offset(-radius, 0, -radius), pos.offset(radius, 0, radius))) {
-            if (p.getX() == pos.getX() && p.getZ() == pos.getZ()) {
-                continue;
-            }
             if (!(level.getBlockState(p).getBlock() instanceof ChestBlock)) {
                 continue;
             }
-            if (best == null || p.getX() < best.getX() || (p.getX() == best.getX() && p.getZ() < best.getZ())) {
-                best = p.immutable();
+            // 自己也要参与比较：如果当前箱子恰好是这一簇里坐标最小的那只，跳过自己的话会选到第二小的，
+            // 同一个房间的不同箱子就会算出不同的键，unique 规则失效
+            int x = p.getX();
+            int z = p.getZ();
+            if (best == null || x < best.getX() || (x == best.getX() && z < best.getZ())) {
+                best = new BlockPos(x, p.getY(), z);
             }
         }
         return best != null ? best : pos;

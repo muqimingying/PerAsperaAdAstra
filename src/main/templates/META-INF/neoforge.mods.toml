@@ -14,8 +14,9 @@ Per Aspera Ad Astra — 循此苦旅，以达天际。
 
 1.21.1 NeoForge 模组：41 张黑胶唱片、黑胶唱片机、耳机。
 唱片默认以单声道播放以保留空间感；戴上耳机后自动切换为立体声。
-支持 Sound Physics Remastered 的声音物理。
+与 Sound Physics Remastered 兼容。
 需要 Curios：耳机只放在它的头饰栏。
+必须同时安装音频包（perasperaadastra_audio），没有它本模组不启动。
 '''
 
 [[dependencies.${mod_id}]]
@@ -37,5 +38,13 @@ side = "BOTH"
 modId = "curios"
 type = "required"
 versionRange = "[9.0.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+# 必需前置：音频包（perasperaadastra_audio），唱片和小嗵的音效都在它里面，没有它本模组不启动
+[[dependencies.${mod_id}]]
+modId = "perasperaadastra_audio"
+type = "required"
+versionRange = "[${audio_mod_version},)"
 ordering = "AFTER"
 side = "BOTH"

@@ -33,11 +33,21 @@ public class MansionChestRoom {
     /** 每只箱子出唱片的概率 */
     private static final float CHANCE = 0.2F;
     private static final int[] DISCS = {40, 41};
+    /**
+     * 和 {@code loot_modifiers/mansion_zuozi_ajiegu.json} 的 {@code tables} 一一对应。
+     * 两处用同一个名额键（结构键 + "|unique|" + 用逗号连起来的 tables），
+     * 这样"带战利品表的箱子"和"模板里直接摆好的空箱子"整座府邸加起来最多只出一张。
+     */
+    private static final String UNIQUE_TABLES = "disc_40,disc_41";
 
     @SubscribeEvent
     static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         // 只认主手那一次右键，避免同一只箱子被连续掷两次
-        if (event.getHand() != InteractionHand.MAIN_HAND || event.getLevel().isClientSide) {
+        if (event.isCanceled() || event.getHand() != InteractionHand.MAIN_HAND || event.getLevel().isClientSide) {
+            return;
+        }
+        // 潜行 + 手里拿着东西时原版是用物品（比如在旁边放方块），根本不会打开箱子，不掷骰也不占名额
+        if (event.getEntity().isSecondaryUseActive() && !event.getItemStack().isEmpty()) {
             return;
         }
         Level level = event.getLevel();
@@ -55,11 +65,18 @@ public class MansionChestRoom {
         if (!(be instanceof RandomizableContainerBlockEntity container) || container.getLootTable() != null) {
             return;
         }
-        // 每只箱子只掷一次（按维度 + 坐标记录），所以把箱子清空后再开也不会重复出唱片
-        if (!DiscLootData.get(server).claim("mansionchest|" + level.dimension().location() + "|" + pos.asLong())) {
+        // 先判空（玩家往箱子里塞过东西就不算空箱子，什么都不做也不占名额），再占名额
+        if (!container.isEmpty()) {
             return;
         }
-        if (level.random.nextFloat() >= CHANCE || !container.isEmpty()) {
+        // 整座府邸只掷一次（按结构记录），和 loot_modifiers 那边的 unique 规则用同一个键：
+        // 带战利品表的箱子和这里的空箱子加起来，一座府邸最多出一张，掷过之后其它箱子永远不再出唱片。
+        String uniqueKey = LootKeys.structureKey(server, pos, List.of(MANSION), 8) + "|unique|" + UNIQUE_TABLES;
+        if (!DiscLootData.get(server).claim(uniqueKey)) {
+            return;
+        }
+        // 没掷中也已经占了名额：整座府邸只掷这一次
+        if (level.random.nextFloat() >= CHANCE) {
             return;
         }
         int disc = DISCS[level.random.nextInt(DISCS.length)];

@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.level.Level;
@@ -30,18 +31,40 @@ import java.util.Map;
  * <p>
  * 游戏只在"取出唱片"时按位置停掉它自己登记过的声音，这里换过的声音它不认识，
  * 所以这个类自己记下每台唱片机正在播的声音（{@link #PLAYING}），唱片被取走或曲子放完后由这里停掉。
+ * <p>
+ * 离唱片机很远的唱片机不在本地建音轨（听不见，没必要静音解码整首歌）；
+ * 玩家走近、音量调回来、资源重载之后，由唱片机方块实体调用 {@link #resumeIfSilent} 从当前进度接着放。
  */
 @EventBusSubscriber(modid = PerAsperaAdAstraMod.MODID, value = Dist.CLIENT)
 public class HeadphoneSoundHandler {
 
     private static final String STEREO_SUFFIX = "_stereo";
+    /**
+     * 离唱片机超过这个距离（格）、又没戴绑定到这台唱片机的耳机时，本地直接不播/停掉：
+     * 本来 20 格以外就听不见。走近之后会自动从当前进度接着放。
+     */
+    private static final double FAR_DISTANCE = 64.0D;
+    /** 本地重试起播的最短间隔（刻）：声音意外被停掉时不至于每刻都重来一次。 */
+    private static final long RETRY_INTERVAL_TICKS = 20L;
+
     /** 同一台唱片机的两条音轨：单声道和立体声（没有立体声音轨时为 null）。 */
     private record Tracks(RecordSoundInstance mono, RecordSoundInstance stereo) {
     }
 
-    /** 唱片机的坐标 → 这台机器此刻正在播的两条音轨。 */
-    private static final Map<BlockPos, Tracks> PLAYING = new HashMap<>();
+    /** 唱片机的位置要连维度一起记，否则不同维度里同一坐标的两台机器会互相干扰。 */
+    private record Machine(ResourceKey<Level> dimension, BlockPos pos) {
+    }
+
+    /** 唱片机（维度 + 坐标）→ 这台机器此刻正在播的两条音轨。 */
+    private static final Map<Machine, Tracks> PLAYING = new HashMap<>();
+    /** 上次尝试为某台唱片机重新起播的游戏刻，用来限制重试频率。 */
+    private static final Map<Machine, Long> RETRY_AT = new HashMap<>();
     private static int cleanupTimer = 0;
+
+    /** 当前戴着的耳机及其所在的游戏刻：每刻最多查一次 Curios，避免两条音轨各自重复查。 */
+    private static LocalPlayer cachedHeadPlayer;
+    private static long cachedHeadGameTime = Long.MIN_VALUE;
+    private static ItemStack cachedHead = ItemStack.EMPTY;
 
     @SubscribeEvent
     public static void onPlaySound(PlaySoundEvent event) {
@@ -58,17 +81,31 @@ public class HeadphoneSoundHandler {
         if (!path.startsWith("disc_") || path.endsWith(STEREO_SUFFIX)) {
             return;
         }
-        LocalPlayer player = Minecraft.getInstance().player;
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
         if (player == null) {
             return;
         }
         BlockPos pos = BlockPos.containing(original.getX(), original.getY(), original.getZ());
-        if (PLAYING.containsKey(pos)) {
-            // 这台唱片机的两条音轨已经在播了，不再放第三条
+        Level level = player.level();
+        ResourceKey<Level> dimension = level.dimension();
+        // 离得很远、也没戴绑定到这台唱片机的耳机：本地听不见，不建音轨；走近后由 resumeIfSilent 从当前进度接上
+        if (!isNear(player, pos) && !wantsStereo(player, pos)) {
             event.setSound(null);
             return;
         }
-        ResourceKey<Level> dimension = player.level().dimension();
+        Machine machine = new Machine(dimension, pos);
+        Tracks old = PLAYING.get(machine);
+        if (old != null) {
+            if (old.mono().getLocation().equals(location)) {
+                // 这台唱片机的同一条音轨已经在播了，不再放第二条
+                event.setSound(null);
+                return;
+            }
+            // 这台机器换了一张唱片，旧音轨还没来得及被清理：马上停掉旧的，换新的
+            stopTracks(minecraft, old);
+            PLAYING.remove(machine);
+        }
         RecordSoundInstance stereo = null;
         ResourceLocation stereoLocation = ResourceLocation.fromNamespaceAndPath(
                 PerAsperaAdAstraMod.MODID, path + STEREO_SUFFIX);
@@ -78,9 +115,27 @@ public class HeadphoneSoundHandler {
             PerAsperaAdAstraMod.LOGGER.warn("[Per Aspera] 缺少立体声音轨：{}", stereoLocation);
         }
         RecordSoundInstance mono = new RecordSoundInstance(location, dimension, pos, false);
-        PLAYING.put(pos, new Tracks(mono, stereo));
+        // 记下这首曲子有多长，用来区分"曲子放完了"和"玩家走远被引擎停掉"；
+        // 中途进来的玩家（或离开后又回到唱片机旁的玩家）：从唱片机当前放到的位置接着放，而不是从头放
+        if (level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof RecordPlayerBlockEntity be) {
+            final RecordSoundInstance stereoRef = stereo;
+            long offsetTicks = Math.max(0L, be.consumeClientOffsetTicks(level.getGameTime()));
+            JukeboxSong.fromStack(level.registryAccess(), be.getTheItem()).ifPresent(song -> {
+                float length = song.value().lengthInSeconds();
+                float offsetSeconds = Math.min(offsetTicks / 20.0F, Math.max(0.0F, length));
+                mono.setSongLength(length);
+                mono.setStartOffsetSeconds(offsetSeconds);
+                if (stereoRef != null) {
+                    stereoRef.setSongLength(length);
+                    stereoRef.setStartOffsetSeconds(offsetSeconds);
+                }
+            });
+            // 黑胶的转角和唱针进度也从曲子当前的位置数起
+            be.clientPlaybackStarted(level.getGameTime(), offsetTicks);
+        }
+        PLAYING.put(machine, new Tracks(mono, stereo));
         if (stereo != null) {
-            Minecraft.getInstance().getSoundManager().play(stereo);
+            minecraft.getSoundManager().play(stereo);
         }
         event.setSound(mono);
     }
@@ -90,10 +145,14 @@ public class HeadphoneSoundHandler {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) {
             PLAYING.clear();
+            RETRY_AT.clear();
             cleanupTimer = 0;
+            cachedHeadPlayer = null;
+            cachedHeadGameTime = Long.MIN_VALUE;
+            cachedHead = ItemStack.EMPTY;
             return;
         }
-        // 频繁检查：唱片被取走、方块被破坏、区块卸载或曲子放完后，把还在响的声音停掉
+        // 频繁检查：唱片被取走、方块被破坏、区块卸载、走远或曲子放完后，把还在响的声音停掉
         if (++cleanupTimer >= 2) {
             cleanupTimer = 0;
             stopDeadSounds(minecraft);
@@ -105,9 +164,26 @@ public class HeadphoneSoundHandler {
      * Curios 头饰栏里戴着耳机，并且这副耳机绑定在同一个维度的这台唱片机上。
      */
     public static boolean wantsStereo(LocalPlayer player, BlockPos pos) {
-        ItemStack head = CuriosBridge.findHeadphones(player);
+        ItemStack head = currentHead(player);
         return head.is(PerAsperaAdAstraMod.HEADPHONES.get())
                 && HeadphonesItem.isBoundTo(head, player.level().dimension(), pos);
+    }
+
+    /** 玩家此刻戴着的耳机；同一个游戏刻内重复调用直接用上次的结果。 */
+    private static ItemStack currentHead(LocalPlayer player) {
+        long gameTime = player.level().getGameTime();
+        if (player != cachedHeadPlayer || gameTime != cachedHeadGameTime) {
+            cachedHeadPlayer = player;
+            cachedHeadGameTime = gameTime;
+            cachedHead = CuriosBridge.findHeadphones(player);
+        }
+        return cachedHead;
+    }
+
+    /** 玩家是否在能听见唱片机单声道声音的距离内（比 20 格静音距离宽松，走远一些才停掉音轨）。 */
+    private static boolean isNear(LocalPlayer player, BlockPos pos) {
+        return player.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D)
+                <= FAR_DISTANCE * FAR_DISTANCE;
     }
 
     private static boolean hasRecord(Level level, BlockPos pos) {
@@ -115,50 +191,95 @@ public class HeadphoneSoundHandler {
                 && !player.getTheItem().isEmpty();
     }
 
+    /** 停掉一台唱片机的两条音轨，并让它们每一刻都继续要求停下，直到声音引擎确认停掉为止。 */
+    private static void stopTracks(Minecraft minecraft, Tracks tracks) {
+        minecraft.getSoundManager().stop(tracks.mono());
+        if (tracks.stereo() != null) {
+            minecraft.getSoundManager().stop(tracks.stereo());
+        }
+        // 只发一次停止指令的话，刚开始播放的那一小段时间里停止会被随后的播放盖过去（音乐一直放到曲子结束）。
+        tracks.mono().requestStop();
+        if (tracks.stereo() != null) {
+            tracks.stereo().requestStop();
+        }
+    }
+
     private static void stopDeadSounds(Minecraft minecraft) {
         Level level = minecraft.level;
-        Iterator<Map.Entry<BlockPos, Tracks>> iterator = PLAYING.entrySet().iterator();
+        LocalPlayer player = minecraft.player;
+        if (level == null || player == null) {
+            return;
+        }
+        // 唱片音量或主音量为 0 时，声音引擎会直接停掉声道，但它的 isActive 之后还一直报"还在播"，
+        // 这里自己按静音处理：把音轨清理掉，等音量调回来由唱片机方块实体重新起播（从当前进度接上）
+        boolean volumeOff = minecraft.options.getSoundSourceVolume(SoundSource.RECORDS) <= 0.0F
+                || minecraft.options.getSoundSourceVolume(SoundSource.MASTER) <= 0.0F;
+        Iterator<Map.Entry<Machine, Tracks>> iterator = PLAYING.entrySet().iterator();
         while (iterator.hasNext()) {
-            Map.Entry<BlockPos, Tracks> entry = iterator.next();
+            Map.Entry<Machine, Tracks> entry = iterator.next();
+            Machine machine = entry.getKey();
             Tracks tracks = entry.getValue();
-            boolean soundAlive = minecraft.getSoundManager().isActive(tracks.mono())
-                    || (tracks.stereo() != null && minecraft.getSoundManager().isActive(tracks.stereo()));
-            if (level != null && soundAlive && hasRecord(level, entry.getKey())) {
+            // 只检查玩家当前所在维度的唱片机；别的维度那台区块已卸载，查不到方块也不该被当成"曲子放完了"
+            boolean inCurrentDimension = level.dimension().equals(machine.dimension());
+            RecordPlayerBlockEntity blockEntity = inCurrentDimension
+                    && level.getBlockEntity(machine.pos()) instanceof RecordPlayerBlockEntity be ? be : null;
+            boolean hasRecord = blockEntity != null && !blockEntity.getTheItem().isEmpty();
+            boolean tooFar = inCurrentDimension && hasRecord
+                    && !isNear(player, machine.pos()) && !wantsStereo(player, machine.pos());
+            boolean soundAlive = !volumeOff && (minecraft.getSoundManager().isActive(tracks.mono())
+                    || (tracks.stereo() != null && minecraft.getSoundManager().isActive(tracks.stereo())));
+            if (inCurrentDimension && soundAlive && hasRecord && !tooFar) {
+                // 播放正常：清掉重试间隔，万一之后被意外停掉可以马上续上
+                RETRY_AT.remove(machine);
                 continue;
             }
-            minecraft.getSoundManager().stop(tracks.mono());
-            if (tracks.stereo() != null) {
-                minecraft.getSoundManager().stop(tracks.stereo());
-            }
-            // 只发一次停止指令的话，刚开始播放的那一小段时间里停止会被随后的播放盖过去（音乐一直放到曲子结束）。
-            // 所以把两条音轨标成"已停止"：它们每一刻都会再要求停一次，直到声音引擎确认停掉为止。
-            tracks.mono().requestStop();
-            if (tracks.stereo() != null) {
-                tracks.stereo().requestStop();
-            }
+            stopTracks(minecraft, tracks);
             iterator.remove();
-            // 唱片还在机器里、声音却已经结束：说明这首曲子放完了，不要再自动从头播放
-            if (level != null && hasRecord(level, entry.getKey())) {
-                ((RecordPlayerBlockEntity) level.getBlockEntity(entry.getKey())).clientSongEnded();
+            // 唱片还在机器里、声音却已经结束：说明这首曲子放完了，不要再自动从头播放。
+            // 走远被停、音量调 0 被停都不算放完，这些情况下唱片机方块实体会在条件满足时重新起播。
+            if (inCurrentDimension && hasRecord && !tooFar && !volumeOff && tracks.mono().likelyFinished()) {
+                blockEntity.clientSongEnded();
             }
         }
     }
 
     /**
-     * 这台唱片机正在播放、却没有登记在册的声音（例如玩家离开后又回到这片区域）：
-     * 游戏读入方块实体时不会自己重新开始播放，这里让它从头播放。
+     * 这台唱片机正在播放、却没有登记在册的声音（例如玩家离开后又回到这片区域、音量调回、资源重载之后）：
+     * 游戏读入方块实体时不会自己重新开始播放，这里让它从唱片机当前放到的位置接着播放。
+     * 暂时听不了（音量 0、音频文件读不到、离得太远又没戴绑定耳机）时什么都不做，等条件满足再由方块实体来调。
      */
     public static void resumeIfSilent(BlockPos pos) {
-        if (PLAYING.containsKey(pos)) {
-            return;
-        }
         Minecraft minecraft = Minecraft.getInstance();
         Level level = minecraft.level;
-        if (level == null || !hasRecord(level, pos)) {
+        LocalPlayer player = minecraft.player;
+        if (level == null || player == null) {
             return;
         }
-        RecordPlayerBlockEntity player = (RecordPlayerBlockEntity) level.getBlockEntity(pos);
-        JukeboxSong.fromStack(level.registryAccess(), player.getTheItem())
-                .ifPresent(song -> minecraft.levelRenderer.levelEvent(1010, pos, 0));
+        Machine machine = new Machine(level.dimension(), pos);
+        if (PLAYING.containsKey(machine) || !hasRecord(level, pos)) {
+            return;
+        }
+        if (minecraft.options.getSoundSourceVolume(SoundSource.RECORDS) <= 0.0F
+                || minecraft.options.getSoundSourceVolume(SoundSource.MASTER) <= 0.0F
+                || !AudioPackNotice.audioAvailable(minecraft)
+                || (!isNear(player, pos) && !wantsStereo(player, pos))) {
+            return;
+        }
+        long gameTime = level.getGameTime();
+        Long retryAt = RETRY_AT.get(machine);
+        if (retryAt != null && gameTime < retryAt) {
+            return;
+        }
+        RETRY_AT.put(machine, gameTime + RETRY_INTERVAL_TICKS);
+        RecordPlayerBlockEntity blockEntity = (RecordPlayerBlockEntity) level.getBlockEntity(pos);
+        JukeboxSong.fromStack(level.registryAccess(), blockEntity.getTheItem()).ifPresent(song -> {
+            // 1010 事件的第四个参数是歌曲在 JUKEBOX_SONG 注册表里的数字 id（原版 JukeboxSongPlayer.play 传的就是它），
+            // 不能写死成 0，否则会解析成原版第 0 号唱片。
+            int songId = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.JUKEBOX_SONG)
+                    .getId(song.value());
+            if (songId >= 0) {
+                minecraft.levelRenderer.levelEvent(1010, pos, songId);
+            }
+        });
     }
 }

@@ -166,21 +166,20 @@ public class DollModel {
         return LayerDefinition.create(mesh, 64, 64);
     }
 
-    /** 摆件用的动作：只有呼吸、摇晃、眨眼和被点一下时的跳动。 */
-    public void setupAnim(float time, float hop) {
-        this.setupAnim(time, hop, 0.0F, 0.0F, false);
+    /** 摆件用的动作：只有呼吸、摇晃和眨眼。 */
+    public void setupAnim(float time) {
+        this.setupAnim(time, 0.0F, 0.0F, false);
     }
 
     /**
      * 设置各个部件此刻的角度。
      *
      * @param time     动画时间（游戏刻 + 部分刻）
-     * @param hop      跳动进度 0..1；不在跳动时传负数
      * @param legStep  走路时腿摆动的相位，不走路时传 0
      * @param legSwing 走路时腿摆动的幅度 0..1
      * @param sitting  是否坐着
      */
-    public void setupAnim(float time, float hop, float legStep, float legSwing, boolean sitting) {
+    public void setupAnim(float time, float legStep, float legSwing, boolean sitting) {
         float breathe = Mth.sin(time * 0.11F);
         float sway = Mth.sin(time * 0.045F);
         float squash = 1.0F + breathe * 0.03F;
@@ -189,9 +188,6 @@ public class DollModel {
         float blinkPhase = time % 90.0F;
         float blink = blinkPhase < 5.0F ? Mth.sin(blinkPhase / 5.0F * Mth.PI) : 0.0F;
 
-        // 被点一下跳起来时：整体往上弹（见 DollRenderer.draw），两条腿同时向上抬起，像脚离地的样子。
-        // 眼睛、嘴和手都保持平时的样子
-        float kick = hop > 0.0F && hop < 1.0F ? Mth.sin(hop * (float) Math.PI) : 0.0F;
 
         // 身体：所有部件都挂在它下面，所以一起呼吸、一起摇晃。坐着时整体压低
         this.body.xScale = 2.0F - squash;
@@ -209,13 +205,13 @@ public class DollModel {
         this.armLeft.zRot = -0.28F - sway * 0.15F - breathe * 0.05F;
         this.armRight.zRot = 0.28F - sway * 0.15F + breathe * 0.05F;
 
-        // 腿：走路时一前一后地摆；跳起来时向上抬；坐着时向前伸平
+        // 腿：走路时一前一后地摆；坐着时向前伸平
         if (sitting) {
             this.legLeft.xRot = this.legRight.xRot = 1.45F;
         } else {
             float step = Mth.cos(legStep * 0.6662F) * 1.2F * legSwing;
-            this.legLeft.xRot = step + kick * 1.0F;
-            this.legRight.xRot = -step + kick * 1.0F;
+            this.legLeft.xRot = step;
+            this.legRight.xRot = -step;
         }
 
         // 小角跟着呼吸颤动

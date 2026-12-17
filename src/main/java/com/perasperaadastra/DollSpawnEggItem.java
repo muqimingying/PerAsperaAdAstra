@@ -7,14 +7,17 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 
+import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
@@ -22,6 +25,10 @@ import java.util.function.Supplier;
  * <p>
  * 普通的刷怪蛋放出来的小嗵毛色是随机的；这里在放出来之后把毛色改成这颗蛋自己的毛色，
  * 所以白色小嗵刷怪蛋放出来的一定是白色小嗵。
+ * <p>
+ * 生成走原版 {@link net.minecraft.world.item.SpawnEggItem} 那一套 {@link EntityType#spawn}
+ * （会正常调用 finalizeSpawn、触发 NeoForge 的出生事件、处理自定义名称 / ENTITY_DATA 组件、
+ * 对刷怪笼使用、判断点到的方块能不能直接生成等），只是生成成功之后再改一下毛色。
  */
 public class DollSpawnEggItem extends DeferredSpawnEggItem {
 
@@ -40,27 +47,34 @@ public class DollSpawnEggItem extends DeferredSpawnEggItem {
             return InteractionResult.SUCCESS;
         }
         ItemStack stack = context.getItemInHand();
+        BlockPos clickedPos = context.getClickedPos();
         Direction direction = context.getClickedFace();
-        BlockPos pos = context.getClickedPos().relative(direction);
-        Entity entity = this.getDefaultType().create(level);
+        BlockState clickedState = level.getBlockState(clickedPos);
+
+        // 和原版刷怪蛋一样：对着刷怪笼用，是把刷怪笼改成刷这个生物
+        if (level.getBlockEntity(clickedPos) instanceof SpawnerBlockEntity spawner) {
+            spawner.setEntityId(this.getType(stack), level.getRandom());
+            level.sendBlockUpdated(clickedPos, clickedState, clickedState, 3);
+            level.gameEvent(context.getPlayer(), GameEvent.BLOCK_CHANGE, clickedPos);
+            stack.shrink(1);
+            return InteractionResult.CONSUME;
+        }
+
+        // 点到的方块没有碰撞形状（草、雪层之类）就生成在它自己这一格，否则生成在相邻的一格
+        BlockPos spawnPos = clickedState.getCollisionShape(level, clickedPos).isEmpty()
+                ? clickedPos : clickedPos.relative(direction);
+        boolean offsetY = !Objects.equals(clickedPos, spawnPos) && direction == Direction.UP;
+        Entity entity = this.getType(stack).spawn(serverLevel, stack, context.getPlayer(), spawnPos,
+                MobSpawnType.SPAWN_EGG, true, offsetY);
         if (entity == null) {
             return InteractionResult.FAIL;
         }
-        Vec3 spawnPos = new Vec3(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
-        entity.moveTo(spawnPos.x, spawnPos.y, spawnPos.z, direction.toYRot(), 0.0F);
-        entity.setYHeadRot(direction.toYRot());
         if (entity instanceof DollEntity doll) {
-            doll.yBodyRot = direction.toYRot();
-            doll.yHeadRot = doll.yBodyRot;
-            // 出生时毛色是随机的，这里改成这颗蛋的毛色
+            // 出生时 finalizeSpawn 给的是随机毛色，这里改成这颗蛋的毛色
             doll.setDollColor(this.color);
         }
-        if (!serverLevel.noCollision(entity)) {
-            return InteractionResult.FAIL;
-        }
-        serverLevel.addFreshEntityWithPassengers(entity);
-        level.gameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, pos);
-        stack.consume(1, context.getPlayer());
+        stack.shrink(1);
+        level.gameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, clickedPos);
         return InteractionResult.CONSUME;
     }
 }

@@ -37,7 +37,7 @@ public class DollItemRenderer extends BlockEntityWithoutLevelRenderer {
                 color = i;
             }
         }
-        DollRenderer.draw(poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY, Direction.NORTH, color, time, -1.0F);
+        DollRenderer.draw(poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY, Direction.NORTH, color, time);
         poseStack.popPose();
     }
 }

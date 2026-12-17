@@ -10,5 +10,9 @@
   "tables": [
     "disc_40",
     "disc_41"
+  ],
+  "unique": true,
+  "structures": [
+    "minecraft:woodland_mansion"
   ]
 }

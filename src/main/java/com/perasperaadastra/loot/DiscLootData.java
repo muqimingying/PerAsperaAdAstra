@@ -45,6 +45,17 @@ public class DiscLootData extends SavedData {
         return true;
     }
 
+    /** 所有以 prefix 开头的键（复制一份返回）。世界生成里的区域占位记录也存在这里。 */
+    public synchronized java.util.Set<String> keysWithPrefix(String prefix) {
+        java.util.Set<String> keys = new java.util.HashSet<>();
+        for (String key : this.values.keySet()) {
+            if (key.startsWith(prefix)) {
+                keys.add(key);
+            }
+        }
+        return keys;
+    }
+
     private static DiscLootData load(CompoundTag tag, HolderLookup.Provider registries) {
         DiscLootData data = new DiscLootData();
         for (String key : tag.getAllKeys()) {
@@ -54,7 +65,7 @@ public class DiscLootData extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+    public synchronized CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         for (Map.Entry<String, Integer> entry : this.values.entrySet()) {
             tag.putInt(entry.getKey(), entry.getValue());
         }

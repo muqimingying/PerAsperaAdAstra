@@ -184,7 +184,8 @@ public class RecordPlayerBlock extends BaseEntityBlock {
         }
         if (!stack.has(DataComponents.JUKEBOX_PLAYABLE)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        }        if (!level.isClientSide) {
+        }
+        if (!level.isClientSide) {
             // 放唱片时先把防尘盖掀开，能看到唱片落到转盘上
             if (!state.getValue(OPEN)) {
                 setLid(level, pos, state, true);

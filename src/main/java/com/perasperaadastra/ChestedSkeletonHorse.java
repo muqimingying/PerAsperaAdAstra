@@ -34,8 +34,8 @@ public class ChestedSkeletonHorse extends AbstractChestedHorse {
 
     /** 《馬》是第 35 张唱片（列表下标 34）。 */
     private static final int DISC_INDEX = 34;
-    /** 驮箱马的第 0 格是鞍、第 1 格是马铠，第 2 格起才是箱子里的位置。 */
-    private static final int FIRST_CHEST_SLOT = 2;
+    /** 驮箱马的第 0 格是鞍，第 1 格起就是箱子里的 15 个位置（1.21.1 起马铠改用独立的装备槽，不再占背包第 1 格）。 */
+    private static final int FIRST_CHEST_SLOT = 1;
 
     public ChestedSkeletonHorse(EntityType<? extends ChestedSkeletonHorse> type, Level level) {
         super(type, level);
@@ -123,11 +123,18 @@ public class ChestedSkeletonHorse extends AbstractChestedHorse {
     }
 
     /**
-     * 没驯服时：拿着东西右键，马会生气；潜行右键打开箱子由原版处理。
-     * 驯服后全部交给原版（包括打开箱子）。
+     * 潜行右键：打开背上的箱子。原版跛箱马要求“已驯服”才肯开箱（AbstractHorse#openCustomInventoryScreen 里检查 isTamed），
+     * 但骷髅马无法驯服（原版 SkeletonHorse#mobInteract 未驯服时直接 PASS），所以这里不走原版那个入口，自己直接打开。
+     * 没驯服时：拿着东西右键，马会生气；其它交给原版。
      */
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (player.isSecondaryUseActive() && !this.isBaby() && !this.isVehicle() && this.hasChest()) {
+            if (!this.level().isClientSide) {
+                player.openHorseInventory(this, this.getInventory());
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
         InteractionResult result = super.mobInteract(player, hand);
         if (result.consumesAction() || this.isTamed() || this.isVehicle()) {
             return result;

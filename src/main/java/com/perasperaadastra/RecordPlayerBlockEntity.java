@@ -32,7 +32,9 @@ import java.util.Optional;
 public class RecordPlayerBlockEntity extends BlockEntity implements Clearable, ContainerSingleItem.BlockContainerSingleItem {
 
     private ItemStack item = ItemStack.EMPTY;
-    /** 客户端动画：当前这张唱片开始播放时的游戏刻；-1 表示还没初始化。 */
+    /** 这张唱片已经完整放完了一遍：放完后保持停止，重新读档也不再从头播放。换唱片或取走唱片时清掉。存档保存。 */
+    private boolean finished = false;
+    /** 客户端动画：当前这张唱片开始播放时的游戏刻；-1 表示还没开始（例如刚放进去，还在等唱针落下）。 */
     private long clientSongStartGameTime = -1L;
     /** 客户端动画：唱臂在"唱臂托"和"唱片上方"之间的位置，0 = 在唱臂托上方，1 = 在唱片上方。 */
     public float clientArmMove = 0.0F;
@@ -76,10 +78,6 @@ public class RecordPlayerBlockEntity extends BlockEntity implements Clearable, C
 
     public long clientSongStartGameTime() {
         return this.clientSongStartGameTime;
-    }
-
-    public void initClientAnimation(long gameTime) {
-        this.clientSongStartGameTime = gameTime;
     }
 
     /** 取出唱片后客户端必须知道物品已经空了，所以唱片数据要同步到客户端。 */
@@ -138,9 +136,12 @@ public class RecordPlayerBlockEntity extends BlockEntity implements Clearable, C
 
     public static void tick(Level level, BlockPos pos, BlockState state, RecordPlayerBlockEntity player) {
         if (player.getTheItem().isEmpty()) {
-            // 唱片已经不在了：把方块状态改回"没有唱片"，并确保音乐停下
-            player.songPlayer.stop(level, state);
-            level.setBlock(pos, state.setValue(RecordPlayerBlock.HAS_RECORD, Boolean.valueOf(false)), 3);
+            // 唱片已经不在了：只在状态还没改回去的这一刻停一次音乐、改一次方块状态。
+            // 不能每刻都调 setBlock，否则空唱片机会一直触发方块更新和模型重建。
+            if (state.getValue(RecordPlayerBlock.HAS_RECORD)) {
+                player.songPlayer.stop(level, state);
+                level.setBlock(pos, state.setValue(RecordPlayerBlock.HAS_RECORD, Boolean.valueOf(false)), 3);
+            }
             return;
         }
         // 声音只由服务端安排：服务端开始播放或停止时，会通知所有玩家这里的唱片机放什么。
@@ -162,15 +163,64 @@ public class RecordPlayerBlockEntity extends BlockEntity implements Clearable, C
             }
             return;
         }
+        boolean wasPlaying = player.songPlayer.isPlaying();
         player.songPlayer.tick(level, state);
+        if (wasPlaying && !player.songPlayer.isPlaying()) {
+            // 曲子自然放完了（不是取出唱片时被停掉的）：记下来，重新读档后保持停止，不再从头播放
+            player.finished = true;
+            player.setChanged();
+            // 把"放完了"立刻同步给正在看着这台机器的客户端：玩家走远期间歌放完了，回来时才不会从旧进度重播
+            level.sendBlockUpdated(pos, state, state, 2);
+        }
     }
 
-    /** 客户端：读入的数据表明这张唱片已经在播放。只在客户端使用，不存档。 */
+    /** 客户端：读入的数据表明这张唱片已经在播放；播放中声音停了（音量调回、资源重载等）也会自动续播。只在客户端使用，不存档。 */
     private boolean clientShouldBePlaying = false;
 
-    /** 客户端：这首曲子已经放完了，不要再自动从头播放。 */
+    /** 客户端：这首曲子已经放完了：唱臂抬回托架、黑胶停在最后一圈，也不再自动从头播放。 */
+    private boolean clientPlayedOut = false;
+
+    /**
+     * 客户端：读入存档/数据包时带过来的播放进度（刻），下次起播时用作起始偏移，用掉就清零。
+     * 不直接读 {@link #songPlayer} 里的进度：客户端方块实体的 songPlayer 不会跟着服务端走，
+     * 换过唱片之后会残留上一张唱片的进度。
+     */
+    private long clientPendingOffsetTicks = 0L;
+
+    /** 客户端：这首曲子已经放完了，不要再自动从头播放，动画也切到"放完"的静止状态。 */
     public void clientSongEnded() {
         this.clientShouldBePlaying = false;
+        this.clientPlayedOut = true;
+        this.clientPendingOffsetTicks = 0L;
+    }
+
+    /**
+     * 客户端：这次起播要从曲子的第几刻开始放（0 = 从头），并清掉待用的读档进度。
+     * 读档带进来的进度优先；本地重试起播（音量调回、资源重载之后）按已经播到的时间接着放。
+     */
+    public long consumeClientOffsetTicks(long gameTime) {
+        long ticks = this.clientPendingOffsetTicks;
+        this.clientPendingOffsetTicks = 0L;
+        if (ticks <= 0L && this.clientShouldBePlaying && !this.clientPlayedOut && this.clientSongStartGameTime >= 0L) {
+            ticks = Math.max(0L, gameTime - this.clientSongStartGameTime);
+        }
+        return ticks;
+    }
+
+    /**
+     * 客户端：音乐从这一刻真正开始播放。
+     * offsetTicks 是这首曲子已经放过的刻数（从头放为 0）；中途进来的玩家从唱片机当前放到的位置接着放，
+     * 黑胶的转角和唱针进度也从对应的位置数起。
+     */
+    public void clientPlaybackStarted(long gameTime, long offsetTicks) {
+        this.clientShouldBePlaying = true;
+        this.clientPlayedOut = false;
+        this.clientSongStartGameTime = gameTime - Math.max(0L, offsetTicks);
+    }
+
+    /** 客户端：唱臂是否已经回到托架、黑胶停住（唱片还在机器里但已经放完了）。 */
+    public boolean isClientPlayedOut() {
+        return this.clientPlayedOut;
     }
 
     /** 放入唱片后还要等多少刻才开始播放，让唱针先落到唱片上。只在服务端使用，不存档。 */
@@ -192,20 +242,24 @@ public class RecordPlayerBlockEntity extends BlockEntity implements Clearable, C
             this.item = ItemStack.EMPTY;
         }
 
-        if (this.level != null && this.level.isClientSide) {
-            this.clientSongStartGameTime = this.level.getGameTime();
-        }
-
-        // 存档时还没开始播放（正在等唱针落下），读档后再等同样的刻数开始
-        this.clientShouldBePlaying = tag.contains("ticks_since_song_started", 4);
-        this.startDelayTicks = !this.item.isEmpty() && !tag.contains("ticks_since_song_started", 4)
-                ? START_DELAY_TICKS : 0;
-
-        if (tag.contains("ticks_since_song_started", 4)) {
-            // 读到的数据说明这张唱片已经在播放了（不是刚放进去、还在等唱针落下的状态）
-            this.clientShouldBePlaying = true;
+        // 已经放完的唱片：读档后保持停止，唱臂停在托架上
+        this.finished = tag.getBoolean("Finished");
+        // 存档时已经放了一段时间（不是刚放进去、还在等唱针落下的状态），读档后接着放
+        boolean wasPlaying = tag.contains("ticks_since_song_started", 4);
+        long savedTicks = wasPlaying ? tag.getLong("ticks_since_song_started") : 0L;
+        this.clientShouldBePlaying = wasPlaying;
+        this.clientPlayedOut = this.finished;
+        this.clientPendingOffsetTicks = wasPlaying ? savedTicks : 0L;
+        // 客户端动画：正在放的唱片从曲子当前的进度数起（中途进来、回到唱片机旁时，
+        // 黑胶的转角和唱针直接落在当前位置）；刚放进去还没开始播放的为 -1，
+        // 等音乐真正开始播放（HeadphoneSoundHandler 通知）时再开始数
+        this.clientSongStartGameTime = wasPlaying && this.level != null && this.level.isClientSide
+                ? this.level.getGameTime() - savedTicks : -1L;
+        // 只有"刚放进去、还没开始播放、也还没放完"的唱片才在等 11 刻后开始播放
+        this.startDelayTicks = !this.item.isEmpty() && !wasPlaying && !this.finished ? START_DELAY_TICKS : 0;
+        if (wasPlaying) {
             JukeboxSong.fromStack(registries, this.item)
-                    .ifPresent(song -> this.songPlayer.setSongWithoutPlaying(song, tag.getLong("ticks_since_song_started")));
+                    .ifPresent(song -> this.songPlayer.setSongWithoutPlaying(song, savedTicks));
         }
     }
 
@@ -217,6 +271,8 @@ public class RecordPlayerBlockEntity extends BlockEntity implements Clearable, C
         }
         if (this.songPlayer.getSong() != null) {
             tag.putLong("ticks_since_song_started", this.songPlayer.getTicksSinceSongStarted());
+        } else if (this.finished) {
+            tag.putBoolean("Finished", true);
         }
     }
 
@@ -237,6 +293,8 @@ public class RecordPlayerBlockEntity extends BlockEntity implements Clearable, C
     @Override
     public void setTheItem(ItemStack item) {
         this.item = item;
+        // 换了唱片或把唱片取走了：之前"放完了"的状态作废
+        this.finished = false;
         boolean flag = !this.item.isEmpty();
         Optional<Holder<JukeboxSong>> optional = JukeboxSong.fromStack(this.level.registryAccess(), this.item);
         this.notifyItemChanged(flag);

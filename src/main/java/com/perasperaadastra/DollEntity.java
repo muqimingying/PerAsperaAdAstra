@@ -87,9 +87,9 @@ public class DollEntity extends TamableAnimal {
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
                                         MobSpawnType spawnType, @Nullable SpawnGroupData data) {
-        int roll = level.getRandom().nextInt(10);
-        // 毛色一共五种（0～4）：白色占 40%，另外四种各占 15%
-        this.setDollColor(roll < 4 ? 0 : (roll - 4) % 4 + 1);
+        int roll = level.getRandom().nextInt(20);
+        // 毛色一共五种（0～4）：白色占 40%（8/20），另外四种各占 15%（3/20）
+        this.setDollColor(roll < 8 ? 0 : (roll - 8) / 3 + 1);
         return super.finalizeSpawn(level, difficulty, spawnType, data);
     }
 
@@ -149,8 +149,8 @@ public class DollEntity extends TamableAnimal {
             return InteractionResult.CONSUME;
         }
 
-        // 已驯服、空手右键：坐下等候，或者站起来
-        if (this.isTame() && !this.isPassenger()) {
+        // 已驯服、空手右键：坐下等候，或者站起来。手里拿着东西时不拦这次操作，让物品照常使用
+        if (this.isTame() && !this.isPassenger() && stack.isEmpty()) {
             this.setOrderedToSit(!this.isOrderedToSit());
             this.jumping = false;
             this.navigation.stop();
@@ -168,7 +168,6 @@ public class DollEntity extends TamableAnimal {
 
     /**
      * 被玩家打死时，只有很小的概率（5%，每级抢夺多 1%）掉落和自己毛色相同的小嗵摆件。
-     * 以前是必掉的，而且毛色算错了（会算出 5、6），掉落时出错，什么也掉不出来。
      */
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, net.minecraft.world.damagesource.DamageSource damageSource, boolean recentlyHit) {

@@ -14,5 +14,6 @@
   "structures": [
     "minecraft:jungle_temple"
   ],
-  "structure_chance": 0.5
+  "structure_chance": 0.5,
+  "unique": true
 }

@@ -3,8 +3,6 @@ package com.perasperaadastra.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.HorseModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -17,7 +15,6 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
 import com.perasperaadastra.ChestedSkeletonHorse;
 import com.perasperaadastra.PerAsperaAdAstraMod;
 
@@ -27,17 +24,17 @@ import com.perasperaadastra.PerAsperaAdAstraMod;
  * 原版只有驴、骡子的模型带箱子，马的模型没有。这里另做一个箱子模型（用原版箱子的贴图），
  * 作为渲染层挂在骷髅马模型的背上。
  */
-public class ChestedSkeletonHorseChestLayer extends RenderLayer<ChestedSkeletonHorse, HorseModel<ChestedSkeletonHorse>> {
+public class ChestedSkeletonHorseChestLayer extends RenderLayer<ChestedSkeletonHorse, ChestedSkeletonHorseModel> {
 
     public static final ModelLayerLocation LAYER =
             new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(PerAsperaAdAstraMod.MODID, "skeleton_horse_chest"), "main");
     private static final ResourceLocation TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/chest/normal.png");
 
-    private static ModelPart chest;
-    private static ModelPart horseBody;
+    private final ModelPart chest;
 
-    public ChestedSkeletonHorseChestLayer(RenderLayerParent<ChestedSkeletonHorse, HorseModel<ChestedSkeletonHorse>> parent) {
+    public ChestedSkeletonHorseChestLayer(RenderLayerParent<ChestedSkeletonHorse, ChestedSkeletonHorseModel> parent, ModelPart chest) {
         super(parent);
+        this.chest = chest;
     }
 
     /** 箱子：底座 14×10×14、盖子 14×5×14、锁扣 2×4×1，原点在底面中心，和原版箱子的贴图对应。 */
@@ -57,21 +54,21 @@ public class ChestedSkeletonHorseChestLayer extends RenderLayer<ChestedSkeletonH
         if (!entity.hasChest() || entity.isBaby()) {
             return;
         }
-        if (chest == null) {
-            chest = Minecraft.getInstance().getEntityModels().bakeLayer(LAYER);
-            // 另烘焙一份马的几何，只用来取"马身"这一段的位置（成年马的马身固定在 偏移 0,11,5，不旋转）
-            horseBody = Minecraft.getInstance().getEntityModels()
-                    .bakeLayer(net.minecraft.client.model.geom.ModelLayers.HORSE).getChild("body");
-        }
         poseStack.pushPose();
-        horseBody.translateAndRotate(poseStack);
-        // 马身局部坐标：盒子是 x±5、y -8~2、z -17~5；z 的正数是马屁股方向，y = 2 是马背上表面
-        poseStack.translate(0.0F, 2.0F, 3.0F);
-        // 这一段坐标系里 y 轴朝下，先转 180° 让箱子立起来
+        // 渲染层拿到的矩阵已经处于"马模型坐标"。这里必须用正在渲染的这份模型的马身：
+        // 它已经过 setupAnim，马人立（前腿腾空）时马身会绕自己前倾 45°，箱子要跟着一起歪。
+        // bodyPart().translateAndRotate() 把原点放到马身的枢轴上，单位是"方块"（模型自身 1/16 缩放之后的单位）：
+        // 马身盒子在枢轴坐标里是 y -8.05~2.05 格像素（÷16 = -0.503~0.128 方块），z -17.05~5.05 像素（-1.066~0.316 方块）。
+        // 所以马背顶面在 y = +0.128 方块处，背的中段约在 z = -0.375 方块处。+y 朝下，马头朝 -Z。
+        this.getParentModel().bodyPart().translateAndRotate(poseStack);
+        poseStack.translate(0.0F, 0.128F, -0.375F);
+        // 箱子模型的"原点"在底面中心、盖子朝 +y（向上）；实体模型坐标系 +y 朝下，
+        // 先绕 X 转 180° 让盖子朝上，再绕 Y 转 180° 让锁扣朝马头方向。
         poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         poseStack.scale(0.5F, 0.5F, 0.5F);
-        VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(TEXTURE));
-        chest.render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
+        VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
+        this.chest.render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
     }
 }

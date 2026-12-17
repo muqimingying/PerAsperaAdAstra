@@ -3,8 +3,11 @@ package com.perasperaadastra;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.AbstractSoundInstance;
+import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.resources.sounds.TickableSoundInstance;
+import net.minecraft.client.sounds.AudioStream;
+import net.minecraft.client.sounds.SoundBufferLibrary;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -14,6 +17,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+
+import javax.sound.sampled.AudioFormat;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
 /**
  * 一台唱片机正在播放的一条音轨（单声道或立体声）。只在客户端使用。
@@ -25,7 +34,9 @@ import net.minecraft.world.phys.Vec3;
  * 单声道那条放在唱片机的位置上，听得出声音从哪个方向传来；
  * 立体声那条贴着玩家走（没有方向感），左右声道原样送到两只耳朵。
  * <p>
- * 距离衰减和原版唱片一样：离唱片机 64 格以外听不见。
+ * 没戴耳机时听的是唱片机位置上的单声道：音量从唱片机旁开始，随距离线性减弱，
+ * 离唱片机 {@link #SILENT_DISTANCE} 格以外就听不见；
+ * 戴着绑定到这台唱片机的耳机时听的是立体声那条，不管离唱片机多远音量都一样大。
  * <p>
  * 唱片被取走后，这里每一刻都会自己检查一次唱片机里还有没有唱片，
  * 没有就立刻停下，不需要等别处来通知。游戏的声音引擎在声音刚放出来的一小段时间里
@@ -37,8 +48,11 @@ public class RecordSoundInstance extends AbstractSoundInstance implements Tickab
 
     /** 和原版唱片一样的音量。 */
     private static final float MAX_VOLUME = 4.0F;
-    /** 原版唱片的音量 × 16 = 超过这个距离就听不见。 */
-    private static final float SILENT_DISTANCE = MAX_VOLUME * 16.0F;
+    /**
+     * 离唱片机超过这个距离（格）就听不见，音量从 0 格到这个距离线性减弱。
+     * 耳机（立体声那条音轨）不受这个距离限制。
+     */
+    private static final float SILENT_DISTANCE = 20.0F;
     /**
      * "不出声"时保留的极小音量。游戏会直接放弃音量正好为 0 的声音，
      * 留一点点音量，另一条音轨才能继续播放、保持进度。
@@ -50,6 +64,77 @@ public class RecordSoundInstance extends AbstractSoundInstance implements Tickab
     private final BlockPos machinePos;
     private final boolean stereo;
     private boolean stopped;
+    /** 这条音轨开始播放时的系统时间（毫秒），用来判断曲子是否已经放完。 */
+    private final long startedAtMillis = net.minecraft.Util.getMillis();
+    /** 这首曲子的长度（秒）；不知道时为 -1。 */
+    private float songSeconds = -1.0F;
+    /** 从曲子的第几秒开始放（0 = 从头）。中途进入世界/回到唱片机旁时，从当前进度接着放。 */
+    private float startOffsetSeconds = 0.0F;
+
+    /** 由 {@link HeadphoneSoundHandler} 在登记这条音轨时告诉它曲子有多长。 */
+    public void setSongLength(float seconds) {
+        this.songSeconds = seconds;
+    }
+
+    /** 由 {@link HeadphoneSoundHandler} 在登记这条音轨时告诉它从哪里开始放（秒）。 */
+    public void setStartOffsetSeconds(float seconds) {
+        this.startOffsetSeconds = Math.max(0.0F, seconds);
+    }
+
+    /**
+     * 这条音轨是不是"放到了曲子末尾"才没声的。
+     * 玩家走远时声音不会被引擎停掉（只有音量降到几乎为零），所以没声了就只可能是放完了；
+     * 留 0.5 秒余量，是因为音频文件的实际长度和曲子里写的 length_in_seconds 能差几十毫秒，
+     * 而声音引擎结束一条声音到我们察觉到也有一小段延迟。
+     */
+    public boolean likelyFinished() {
+        if (this.songSeconds <= 0.0F) {
+            return false;
+        }
+        // 从中间开始放的，要播的时间只有剩下的那一段
+        float remaining = this.songSeconds - this.startOffsetSeconds;
+        return net.minecraft.Util.getMillis() - this.startedAtMillis >= (long) ((remaining - 0.5F) * 1000.0F);
+    }
+
+    /**
+     * 游戏声音引擎打开这条音轨的音频流时调用（NeoForge 给 SoundInstance 加的入口）。
+     * <p>
+     * 需要从曲子中间开始放时，先照常打开流，把开头的 {@link #startOffsetSeconds} 秒解码出来丢掉，
+     * 剩下的部分再交给声音引擎照常播放。解码很快（几分钟的曲子只要不到半秒），
+     * 而且是在后台线程做，不会卡住游戏。
+     */
+    @Override
+    public CompletableFuture<AudioStream> getStream(SoundBufferLibrary soundBuffers, Sound sound, boolean looping) {
+        float offset = this.startOffsetSeconds;
+        if (offset <= 0.0F || looping) {
+            return soundBuffers.getStream(sound.getPath(), looping);
+        }
+        return soundBuffers.getStream(sound.getPath(), false).thenApplyAsync(stream -> {
+            skipSeconds(stream, offset);
+            return stream;
+        }, net.minecraft.Util.nonCriticalIoPool());
+    }
+
+    /** 把音频流开头的若干秒读出来丢掉。 */
+    private static void skipSeconds(AudioStream stream, float seconds) {
+        AudioFormat format = stream.getFormat();
+        int frameSize = Math.max(1, format.getFrameSize());
+        long bytesToSkip = (long) (seconds * format.getFrameRate()) * frameSize;
+        long skipped = 0L;
+        try {
+            while (skipped < bytesToSkip) {
+                int want = (int) Math.min(16384L, bytesToSkip - skipped);
+                ByteBuffer buffer = stream.read(want);
+                int got = buffer.remaining();
+                if (got <= 0) {
+                    break;
+                }
+                skipped += got;
+            }
+        } catch (IOException e) {
+            throw new CompletionException(e);
+        }
+    }
 
     public RecordSoundInstance(ResourceLocation location, ResourceKey<Level> dimension, BlockPos machinePos, boolean stereo) {
         super(location, SoundSource.RECORDS, SoundInstance.createUnseededRandom());
@@ -112,8 +197,16 @@ public class RecordSoundInstance extends AbstractSoundInstance implements Tickab
             return;
         }
         double distance = player.position().distanceTo(Vec3.atCenterOf(this.machinePos));
+        // 0 格时为 1，到 SILENT_DISTANCE 时减到 0；再平方一下，走远时减弱得更明显
         float byDistance = (float) Mth.clamp(1.0D - distance / (double) SILENT_DISTANCE, 0.0D, 1.0D);
-        boolean audible = this.stereo == HeadphoneSoundHandler.wantsStereo(player, this.machinePos);
-        this.volume = Math.max(MAX_VOLUME * byDistance * (audible ? 1.0F : 0.0F), SILENT_VOLUME);
+        byDistance = byDistance * byDistance;
+        boolean stereoOn = HeadphoneSoundHandler.wantsStereo(player, this.machinePos);
+        if (this.stereo) {
+            // 耳机：戴着就不随距离衰减，摘下就几乎没声
+            this.volume = stereoOn ? MAX_VOLUME : SILENT_VOLUME;
+            return;
+        }
+        // 没戴耳机时只听唱片机位置上的单声道，随距离减弱
+        this.volume = Math.max(MAX_VOLUME * byDistance * (stereoOn ? 0.0F : 1.0F), SILENT_VOLUME);
     }
 }

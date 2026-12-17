@@ -3,15 +3,15 @@
   "category": "misc",
   "pattern": [
     "WWW",
-    "WNW",
+    "WSW",
     "WWW"
   ],
   "key": {
     "W": {
       "item": "minecraft:pink_wool"
     },
-    "N": {
-      "item": "minecraft:name_tag"
+    "S": {
+      "item": "minecraft:string"
     }
   },
   "result": {

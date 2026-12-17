@@ -1,6 +1,8 @@
 package com.perasperaadastra;
 
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.gameevent.GameEvent;
 import top.theillusivec4.curios.api.CuriosApi;
 
 /**
@@ -37,6 +39,9 @@ public final class CuriosBridge {
                     for (int i = 0; i < stacks.getSlots(); i++) {
                         if (stacks.getStackInSlot(i).isEmpty()) {
                             stacks.setStackInSlot(i, stack.copy());
+                            // 和原版穿装备一样：触发 EQUIP 游戏事件（幽匿感测体能听到）并播放装备音效
+                            entity.gameEvent(GameEvent.EQUIP);
+                            entity.playSound(SoundEvents.ARMOR_EQUIP_GENERIC.value(), 1.0F, 1.0F);
                             return true;
                         }
                     }
@@ -57,10 +62,4 @@ public final class CuriosBridge {
                 .orElse("没有 Curios 物品栏");
     }
 
-    /** 该实体是否把耳机戴在任意 Curios 槽位里。 */
-    public static boolean isWearingHeadphones(LivingEntity entity) {
-        return CuriosApi.getCuriosInventory(entity)
-                .flatMap(handler -> handler.findFirstCurio(PerAsperaAdAstraMod.HEADPHONES.get()))
-                .isPresent();
-    }
 }

@@ -61,15 +61,6 @@ public class PerAsperaAdAstraMod {
             DeferredRegister.create(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MODID);
     public static final DeferredHolder<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.loot.IGlobalLootModifier>, com.mojang.serialization.MapCodec<com.perasperaadastra.loot.DiscLootModifier>> DISC_CHEST_LOOT_MODIFIER =
             LOOT_MODIFIER_SERIALIZERS.register("disc_chest", () -> com.perasperaadastra.loot.DiscLootModifier.CODEC);
-    /**
-     * 用 41 张唱片封面做成的画，每张都是 2×2 个方块大（一般房间只有 3 格高，4×4 的画放不下）。
-     * 每张画同时有一个单独的物品，见 {@link #PAINTING_ITEMS}，创造模式标签页里可以直接拿。
-     * <p>
-     * 注意：画的图案（PaintingVariant）和唱片歌曲一样是"数据包注册表"里的东西，不能在代码里注册，
-     * 只能提供数据文件 data/perasperaadastra/painting_variant/&lt;唱片id&gt;.json，
-     * 图案文件放在 assets/perasperaadastra/textures/painting/&lt;唱片id&gt;.png。
-     */
-
     // ===== 黑胶唱片机 =====
     public static final DeferredBlock<RecordPlayerBlock> RECORD_PLAYER = BLOCKS.register(
             "record_player",
@@ -86,7 +77,7 @@ public class PerAsperaAdAstraMod {
                     () -> BlockEntityType.Builder.of(RecordPlayerBlockEntity::new, RECORD_PLAYER.get()).build(null));
 
     // ===== 玩偶 =====
-    /** 一个可以摆在地上的小摆件，右键点它会跳一下。 */
+    /** 一个可以摆在地上的小摆件，右键点它会叫一声。 */
     public static final DeferredBlock<DollBlock> DOLL = BLOCKS.register(
             "doll",
             () -> new DollBlock(BlockBehaviour.Properties.of()
