@@ -135,15 +135,17 @@ public class RecordPlayerRenderer implements BlockEntityRenderer<RecordPlayerBlo
         be.clientArmMove = armMove;
         be.clientArmLift = armLift;
 
-        // 防尘盖的开合程度：0 = 关着，1 = 完全打开。按时间匀速变化，与箱子开合的感觉一致。
-        float lid = be.clientLid(be.getBlockState().getValue(RecordPlayerBlock.OPEN), now);
+        // 防尘盖的开合程度：0 = 关着，1 = 完全打开。按帧连续变化（游戏刻 + 部分刻），每一帧都在动。
+        float lid = be.clientLid(be.getBlockState().getValue(RecordPlayerBlock.OPEN), now + partialTick);
 
         float progress = 0.0F;
         float spin = 0.0F;
         ResourceLocation cover = null;
         if (hasRecord) {
-            float seconds = JukeboxSong.fromStack(level.registryAccess(), record)
-                    .map(song -> song.value().lengthInSeconds()).orElse(200.0F);
+            float seconds = be.songLengthSeconds();
+            if (seconds <= 0.0F) {
+                seconds = 200.0F;
+            }
             float totalTicks = seconds * 20.0F;
             float ticks;
             if (playedOut) {
@@ -180,14 +182,23 @@ public class RecordPlayerRenderer implements BlockEntityRenderer<RecordPlayerBlo
         poseStack.popPose();
     }
 
+    /** 盘心封面贴图的缓存：按唱片物品（注册表里的单例）缓存，渲染器每帧取一次也不用重新拼地址。 */
+    private static final Map<net.minecraft.world.item.Item, ResourceLocation> COVER_CACHE = new java.util.IdentityHashMap<>();
+
     /** 这张唱片对应的盘心封面贴图。 */
     @Nullable
     public static ResourceLocation coverTexture(@Nullable ItemStack record) {
         if (record == null || record.isEmpty()) {
             return null;
         }
-        return ResourceLocation.fromNamespaceAndPath(PerAsperaAdAstraMod.MODID,
-                "textures/item/" + BuiltInRegistries.ITEM.getKey(record.getItem()).getPath() + ".png");
+        net.minecraft.world.item.Item item = record.getItem();
+        ResourceLocation cached = COVER_CACHE.get(item);
+        if (cached == null) {
+            cached = ResourceLocation.fromNamespaceAndPath(PerAsperaAdAstraMod.MODID,
+                    "textures/item/" + BuiltInRegistries.ITEM.getKey(item).getPath() + ".png");
+            COVER_CACHE.put(item, cached);
+        }
+        return cached;
     }
 
     /**
@@ -248,8 +259,8 @@ public class RecordPlayerRenderer implements BlockEntityRenderer<RecordPlayerBlo
         PoseStack.Pose armPose = poseStack.last();
         // 臂管：从转轴朝北伸出
         box(plain, armPose, -0.2F, -0.2F, -ARM_LEN, 0.2F, 0.2F, 0.6F, BLACK, light, overlay);
-        // 配重：缩短一些，后端不超过防尘盖的后壁，盖上盖子时不会穿出去
-        box(plain, armPose, -0.5F, -0.5F, 0.6F, 0.5F, 0.5F, 1.0F, BLACK, light, overlay);
+        // 配重：短一点、细一点，唱臂摆到唱片上方时后端也留在防尘盖里面，盖上盖子不会穿出去
+        box(plain, armPose, -0.45F, -0.45F, 0.4F, 0.45F, 0.45F, 0.75F, BLACK, light, overlay);
         // 唱头：下面做成较厚的唱头壳，把唱针的大部分包在里面
         box(plain, armPose, -0.42F, -0.62F, -ARM_LEN - 0.8F, 0.42F, 0.25F, -ARM_LEN + 0.2F, BLACK, light, overlay);
         // 唱针：从唱头壳底面一直伸到唱片的盘面上。放下时尖端落在盘面高度，看着是"扎"在唱片上；
@@ -258,10 +269,9 @@ public class RecordPlayerRenderer implements BlockEntityRenderer<RecordPlayerBlo
         poseStack.popPose();
 
         // ---- 唱臂托：不播放时唱臂停在上面 ----
-        // 一根立柱，唱针放下时是插进柱子里的（柱子顶面高过唱针尖端 0.7 像素），
-        // 唱头壳底面比柱顶略高一点，不会和柱子穿在一起
+        // 一根立柱，顶面正好和唱头壳底面齐平：唱针整个插在柱子里面，只露出唱头搁在柱顶上
         box(plain, pose, PIVOT_X - 0.45F, DECK_Y, PIVOT_Z - ARM_LEN - 0.8F,
-                PIVOT_X + 0.45F, ARM_Y - 0.75F, PIVOT_Z - ARM_LEN + 0.2F, BLACK, light, overlay);
+                PIVOT_X + 0.45F, ARM_Y - 0.62F, PIVOT_Z - ARM_LEN + 0.2F, BLACK, light, overlay);
 
         // ---- 盘心封面：纯色几何全部写完之后才切换贴图 ----
         if (cover != null) {
@@ -288,7 +298,8 @@ public class RecordPlayerRenderer implements BlockEntityRenderer<RecordPlayerBlo
 
     private static void drawPlinth(PoseStack poseStack, VertexConsumer c, int light, int overlay) {
         PoseStack.Pose p = poseStack.last();
-        float y0 = 0.4F;
+        // 机身直接落到地面：底面留在 0，不能留缝，否则从侧面看唱片机会像浮空一样
+        float y0 = 0.0F;
         // 顶面
         texQuad(c, p,
                 new float[]{X0, DECK_Y, Z0}, new float[]{X1, DECK_Y, Z0},

@@ -52,7 +52,7 @@ public class RecordSoundInstance extends AbstractSoundInstance implements Tickab
      * 离唱片机超过这个距离（格）就听不见，音量从 0 格到这个距离线性减弱。
      * 耳机（立体声那条音轨）不受这个距离限制。
      */
-    private static final float SILENT_DISTANCE = 20.0F;
+    private static final float SILENT_DISTANCE = 30.0F;
     /**
      * "不出声"时保留的极小音量。游戏会直接放弃音量正好为 0 的声音，
      * 留一点点音量，另一条音轨才能继续播放、保持进度。
@@ -173,7 +173,18 @@ public class RecordSoundInstance extends AbstractSoundInstance implements Tickab
         }
         LocalPlayer player = Minecraft.getInstance().player;
         Level level = player == null ? null : player.level();
-        if (level == null || !level.dimension().equals(this.dimension) || !hasRecord(level, this.machinePos)) {
+        if (level == null || !level.dimension().equals(this.dimension)) {
+            this.requestStop();
+            return;
+        }
+        if (level.hasChunkAt(this.machinePos)) {
+            if (!hasRecord(level, this.machinePos)) {
+                this.requestStop();
+                return;
+            }
+        } else if (!this.stereo || !HeadphoneSoundHandler.wantsStereo(player, this.machinePos)) {
+            // 区块没有加载（走远了，区块暂停/卸载）：只有戴着绑定这台唱片机的耳机才能继续远距离无线收听，
+            // 其余情况下听不到，直接把音轨停掉
             this.requestStop();
             return;
         }

@@ -4,11 +4,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
 
 /**
  * 音频是单独发布的模组（见工程里的 {@code audio-mod}），没装的时候唱片会一声不响。
@@ -29,9 +30,9 @@ public class AudioPackNotice {
 
     /** 资源包在游戏里切换（F3+T 或资源包菜单）之后重新检查：玩家可能刚把音频包拖进来。 */
     @SubscribeEvent
-    public static void onReload(RegisterClientReloadListenersEvent event) {
-        available = null;
-        warned = false;
+    public static void onAddReloadListener(AddReloadListenerEvent event) {
+        // 每次资源重新加载都会重新跑这个监听器，把上次探测的结果清掉，下一次用到时再探一次
+        event.addListener((ResourceManagerReloadListener) resourceManager -> available = null);
     }
 
     /** 音频文件现在能不能读到（每轮资源加载只探测一次，结果缓存起来）。 */

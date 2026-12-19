@@ -63,3 +63,6 @@ paint-mod/
 
 # 面具建模用的 bbmcp 工具链（含 node_modules 与下载的模型，约 240 MB），不入库
 tools/bbmcp/
+
+# 本地编译用的可选依赖 jar（Jade），不进仓库
+libs/

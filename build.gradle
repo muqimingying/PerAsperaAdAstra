@@ -93,6 +93,15 @@ dependencies {
     // 编译期、开发运行期都在，且 neoforge.mods.toml 里把 curios 声明为 required。
     // 注意它不会被塞进模组的 jar，玩家需要自己安装 Curios。
     implementation "maven.modrinth:curios:${curios_version}"
+
+    // Jade（玉）是可选兼容：只在编译期引用它的接口，不打包进 jar，玩家没装 Jade 时相关代码不会被加载。
+    // libs/ 里有本地 jar（不进仓库）时优先用它，这样离线也能编译；否则从 Modrinth 的 Maven 仓库下载。
+    def jadeLocal = file("libs/Jade-${minecraft_version}-NeoForge-${jade_version.tokenize('+')[0]}.jar")
+    if (jadeLocal.exists()) {
+        compileOnly files(jadeLocal)
+    } else {
+        compileOnly "maven.modrinth:jade:${jade_version}"
+    }
 }
 
 // 把 gradle.properties 里的占位符替换进 neoforge.mods.toml

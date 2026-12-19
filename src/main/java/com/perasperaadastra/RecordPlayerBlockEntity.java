@@ -51,33 +51,60 @@ public class RecordPlayerBlockEntity extends BlockEntity implements Clearable, C
         this.clientArmLastMillis = millis;
     }
 
-    /** 客户端动画：防尘盖上一次开始开合时的游戏刻、当时的开合程度，以及目标状态。 */
-    private long clientLidStartGameTime = -1L;
+    /** 防尘盖上一次开始开合时的时间（游戏刻 + 部分刻）、当时的开合程度，以及目标状态。 */
+    private float clientLidStartTime = Float.NaN;
     private float clientLidFrom = 0.0F;
     private boolean clientLidTarget = false;
 
+    /** 盖子完全打开或合上需要的时间（刻）。 */
+    private static final float LID_TICKS = 12.0F;
+
     /**
      * 防尘盖当前打开的程度：0 = 关着，1 = 完全打开。
-     * 目标状态变了就从当前程度出发，用 10 个游戏刻匀速过渡到目标，开合的感觉和箱子一样。
+     * 目标状态变了就从当前程度出发过渡到目标。时间是按帧连续变化的（游戏刻 + 部分刻），
+     * 所以每一帧都在动，不会像按整刻那样一顿一顿；再用缓入缓出的曲线，起步和停下都柔和。
      * 刚放置或刚读入时盖子直接停在目标状态：放下来时是关着的，不会先打开再合上。
+     *
+     * @param gameTime 游戏刻加上部分刻（partialTick）的连续时间
      */
-    public float clientLid(boolean open, long gameTime) {
-        if (this.clientLidStartGameTime < 0L || open != this.clientLidTarget) {
-            float current = this.clientLidStartGameTime < 0L ? (open ? 1.0F : 0.0F) : this.clientLidValue(gameTime);
+    public float clientLid(boolean open, float gameTime) {
+        if (Float.isNaN(this.clientLidStartTime) || open != this.clientLidTarget) {
+            float current = Float.isNaN(this.clientLidStartTime) ? (open ? 1.0F : 0.0F) : this.clientLidValue(gameTime);
             this.clientLidFrom = current;
-            this.clientLidStartGameTime = gameTime;
+            this.clientLidStartTime = gameTime;
             this.clientLidTarget = open;
         }
         return this.clientLidValue(gameTime);
     }
 
-    private float clientLidValue(long gameTime) {
-        float passed = net.minecraft.util.Mth.clamp((float) (gameTime - this.clientLidStartGameTime) / 10.0F, 0.0F, 1.0F);
-        return net.minecraft.util.Mth.lerp(passed, this.clientLidFrom, this.clientLidTarget ? 1.0F : 0.0F);
+    private float clientLidValue(float gameTime) {
+        float passed = net.minecraft.util.Mth.clamp((gameTime - this.clientLidStartTime) / LID_TICKS, 0.0F, 1.0F);
+        // 平滑曲线：慢起步、慢停下
+        float eased = passed * passed * (3.0F - 2.0F * passed);
+        return net.minecraft.util.Mth.lerp(eased, this.clientLidFrom, this.clientLidTarget ? 1.0F : 0.0F);
     }
 
     public long clientSongStartGameTime() {
         return this.clientSongStartGameTime;
+    }
+
+    /** 客户端：曲长缓存对应的物品（按引用比较，换唱片时自动失效）。 */
+    private ItemStack clientLengthItem = ItemStack.EMPTY;
+    /** 客户端：缓存的曲长（秒）；未知为 -1。 */
+    private float clientLengthSeconds = -1.0F;
+
+    /**
+     * 机器里这张唱片的曲长（秒），不是唱片或未知时为 -1。
+     * 结果按物品缓存：渲染器每帧都要用曲长算进度和转角，不能每帧都去解析唱片数据。
+     */
+    public float songLengthSeconds() {
+        if (this.clientLengthItem != this.item) {
+            this.clientLengthItem = this.item;
+            this.clientLengthSeconds = this.level == null ? -1.0F
+                    : JukeboxSong.fromStack(this.level.registryAccess(), this.item)
+                            .map(song -> song.value().lengthInSeconds()).orElse(-1.0F);
+        }
+        return this.clientLengthSeconds;
     }
 
     /** 取出唱片后客户端必须知道物品已经空了，所以唱片数据要同步到客户端。 */
@@ -297,14 +324,16 @@ public class RecordPlayerBlockEntity extends BlockEntity implements Clearable, C
         this.finished = false;
         boolean flag = !this.item.isEmpty();
         Optional<Holder<JukeboxSong>> optional = JukeboxSong.fromStack(this.level.registryAccess(), this.item);
-        this.notifyItemChanged(flag);
         this.startDelayTicks = 0;
         if (flag && optional.isPresent() && !this.level.isClientSide) {
             // 服务端不立刻播放：等唱针落到唱片上（11 刻后，由 tick 开始播放）
             this.startDelayTicks = START_DELAY_TICKS;
         } else {
+            // 先把上一首歌停掉（清掉它的播放进度），再通知方块状态和客户端：
+            // 顺序反过来的话，发给客户端的数据里可能还带着上一首的播放进度
             this.songPlayer.stop(this.level, this.getBlockState());
         }
+        this.notifyItemChanged(flag);
     }
 
     /** 从放入唱片到唱针落到唱片上所用的刻数。 */

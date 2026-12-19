@@ -1,63 +1,147 @@
 {
   "variants": {
-    "color=0,facing=north": {
+    "color=0,facing=north,spraying=false": {
       "model": "perasperaadastra:block/doll"
     },
-    "color=0,facing=south": {
+    "color=0,facing=north,spraying=true": {
       "model": "perasperaadastra:block/doll"
     },
-    "color=0,facing=west": {
+    "color=0,facing=south,spraying=false": {
       "model": "perasperaadastra:block/doll"
     },
-    "color=0,facing=east": {
+    "color=0,facing=south,spraying=true": {
       "model": "perasperaadastra:block/doll"
     },
-    "color=1,facing=north": {
+    "color=0,facing=west,spraying=false": {
       "model": "perasperaadastra:block/doll"
     },
-    "color=1,facing=south": {
+    "color=0,facing=west,spraying=true": {
       "model": "perasperaadastra:block/doll"
     },
-    "color=1,facing=west": {
+    "color=0,facing=east,spraying=false": {
       "model": "perasperaadastra:block/doll"
     },
-    "color=1,facing=east": {
+    "color=0,facing=east,spraying=true": {
       "model": "perasperaadastra:block/doll"
     },
-    "color=2,facing=north": {
+    "color=1,facing=north,spraying=false": {
       "model": "perasperaadastra:block/doll"
     },
-    "color=2,facing=south": {
+    "color=1,facing=north,spraying=true": {
       "model": "perasperaadastra:block/doll"
     },
-    "color=2,facing=west": {
+    "color=1,facing=south,spraying=false": {
       "model": "perasperaadastra:block/doll"
     },
-    "color=2,facing=east": {
+    "color=1,facing=south,spraying=true": {
       "model": "perasperaadastra:block/doll"
     },
-    "color=3,facing=north": {
+    "color=1,facing=west,spraying=false": {
       "model": "perasperaadastra:block/doll"
     },
-    "color=3,facing=south": {
+    "color=1,facing=west,spraying=true": {
       "model": "perasperaadastra:block/doll"
     },
-    "color=3,facing=west": {
+    "color=1,facing=east,spraying=false": {
       "model": "perasperaadastra:block/doll"
     },
-    "color=3,facing=east": {
+    "color=1,facing=east,spraying=true": {
       "model": "perasperaadastra:block/doll"
     },
-    "color=4,facing=north": {
+    "color=2,facing=north,spraying=false": {
       "model": "perasperaadastra:block/doll"
     },
-    "color=4,facing=south": {
+    "color=2,facing=north,spraying=true": {
       "model": "perasperaadastra:block/doll"
     },
-    "color=4,facing=west": {
+    "color=2,facing=south,spraying=false": {
       "model": "perasperaadastra:block/doll"
     },
-    "color=4,facing=east": {
+    "color=2,facing=south,spraying=true": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=2,facing=west,spraying=false": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=2,facing=west,spraying=true": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=2,facing=east,spraying=false": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=2,facing=east,spraying=true": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=3,facing=north,spraying=false": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=3,facing=north,spraying=true": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=3,facing=south,spraying=false": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=3,facing=south,spraying=true": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=3,facing=west,spraying=false": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=3,facing=west,spraying=true": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=3,facing=east,spraying=false": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=3,facing=east,spraying=true": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=4,facing=north,spraying=false": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=4,facing=north,spraying=true": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=4,facing=south,spraying=false": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=4,facing=south,spraying=true": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=4,facing=west,spraying=false": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=4,facing=west,spraying=true": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=4,facing=east,spraying=false": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=4,facing=east,spraying=true": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=5,facing=north,spraying=false": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=5,facing=north,spraying=true": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=5,facing=south,spraying=false": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=5,facing=south,spraying=true": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=5,facing=west,spraying=false": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=5,facing=west,spraying=true": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=5,facing=east,spraying=false": {
+      "model": "perasperaadastra:block/doll"
+    },
+    "color=5,facing=east,spraying=true": {
       "model": "perasperaadastra:block/doll"
     }
   }

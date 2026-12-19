@@ -11,6 +11,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.LevelAccessor;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
@@ -27,6 +31,17 @@ public class PerAsperaAdAstraModCommon {
     static void onEntityAttributes(EntityAttributeCreationEvent event) {
         event.put(PerAsperaAdAstraMod.DOLL_ENTITY.get(), DollEntity.createAttributes().build());
         event.put(PerAsperaAdAstraMod.CHESTED_SKELETON_HORSE.get(), ChestedSkeletonHorse.createAttributes().build());
+        event.put(PerAsperaAdAstraMod.UGLY_FISH.get(), UglyFish.createAttributes().build());
+    }
+
+    /**
+     * 丑鱼的生成位置：这一格是水、上面不是实心方块（和原版水生生物一样）。
+     * 刷怪蛋点在水面上时，pos 就是那格水，所以同样能生成。
+     */
+    private static boolean checkUglyFishSpawn(EntityType<UglyFish> type, LevelAccessor level,
+                                               MobSpawnType reason, BlockPos pos, RandomSource random) {
+        return level.getFluidState(pos).is(FluidTags.WATER)
+                && !level.getBlockState(pos.above()).isSolid();
     }
 
     /**
@@ -72,6 +87,10 @@ public class PerAsperaAdAstraModCommon {
         // 驮箱骷髅马：站在实心的地面上就能生成（和原版马一样要求够亮）
         event.register(PerAsperaAdAstraMod.CHESTED_SKELETON_HORSE.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, net.minecraft.world.entity.Mob::checkMobSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        // 丑鱼：生成在水里（海洋、河流由 biome_modifier 决定），和原版水生生物用同一套取高度方式
+        event.register(PerAsperaAdAstraMod.UGLY_FISH.get(), SpawnPlacementTypes.IN_WATER,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PerAsperaAdAstraModCommon::checkUglyFishSpawn,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 }

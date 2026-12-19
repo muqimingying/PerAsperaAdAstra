@@ -6,6 +6,7 @@
   "block.perasperaadastra.doll_brown": "棕色小嗵玩偶",
   "block.perasperaadastra.doll_blue": "蓝色小嗵玩偶",
   "block.perasperaadastra.doll_pink": "粉色小嗵玩偶",
+  "block.perasperaadastra.doll_ugly_fish": "大丑鱼玩偶",
   "item.perasperaadastra.disc": "黑胶唱片",
   "item.perasperaadastra.disc_01": "黑胶唱片",
   "jukebox_song.perasperaadastra.disc_01": "A Rusty Dream (from Cyberpunk Edgerunners 2) — DOUDOU",
@@ -146,5 +147,7 @@
   "subtitles.perasperaadastra.record_player_lid_open": "黑胶唱片机：打开防尘盖",
   "subtitles.perasperaadastra.record_player_lid_close": "黑胶唱片机：合上防尘盖",
   "entity.perasperaadastra.chested_skeleton_horse": "驮箱骷髅马",
-  "item.perasperaadastra.chested_skeleton_horse_spawn_egg": "驮箱骷髅马刷怪蛋"
+  "item.perasperaadastra.chested_skeleton_horse_spawn_egg": "驮箱骷髅马刷怪蛋",
+  "entity.perasperaadastra.ugly_fish": "丑鱼",
+  "item.perasperaadastra.ugly_fish_spawn_egg": "丑鱼刷怪蛋"
 }

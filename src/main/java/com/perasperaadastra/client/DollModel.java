@@ -39,11 +39,19 @@ public class DollModel {
 
     /** 五种毛色的贴图文件名，下标就是方块状态 color 的值：0 白、1 灰、2 棕、3 蓝、4 粉。 */
     private static final String[] TEXTURES = {"doll_white", "doll_gray", "doll_brown", "doll_blue", "doll_pink"};
+    /** 预先建好的贴图地址：渲染器每帧都要取一次，不能每次都拼字符串新建对象。 */
+    private static final ResourceLocation[] TEXTURE_LOCATIONS = new ResourceLocation[TEXTURES.length];
+
+    static {
+        for (int i = 0; i < TEXTURES.length; i++) {
+            TEXTURE_LOCATIONS[i] = ResourceLocation.fromNamespaceAndPath(PerAsperaAdAstraMod.MODID,
+                    "textures/entity/" + TEXTURES[i] + ".png");
+        }
+    }
 
     /** 取某一种毛色对应的贴图。 */
     public static ResourceLocation texture(int color) {
-        return ResourceLocation.fromNamespaceAndPath(PerAsperaAdAstraMod.MODID,
-                "textures/entity/" + TEXTURES[Mth.clamp(color, 0, TEXTURES.length - 1)] + ".png");
+        return TEXTURE_LOCATIONS[Mth.clamp(color, 0, TEXTURES.length - 1)];
     }
 
     // 贴图上几种材质的左上角

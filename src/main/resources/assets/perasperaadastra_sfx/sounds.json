@@ -1,0 +1,32 @@
+{
+  "doll_ambient": {
+    "subtitle": "subtitles.perasperaadastra.doll_ambient",
+    "sounds": [
+      { "name": "perasperaadastra_sfx:doll_ambient" }
+    ]
+  },
+  "doll_hurt": {
+    "subtitle": "subtitles.perasperaadastra.doll_hurt",
+    "sounds": [
+      { "name": "perasperaadastra_sfx:doll_hurt" }
+    ]
+  },
+  "doll_death": {
+    "subtitle": "subtitles.perasperaadastra.doll_death",
+    "sounds": [
+      { "name": "perasperaadastra_sfx:doll_death" }
+    ]
+  },
+  "record_player_lid_open": {
+    "subtitle": "subtitles.perasperaadastra.record_player_lid_open",
+    "sounds": [
+      { "name": "minecraft:block/chest/open" }
+    ]
+  },
+  "record_player_lid_close": {
+    "subtitle": "subtitles.perasperaadastra.record_player_lid_close",
+    "sounds": [
+      { "name": "minecraft:block/chest/close1" }
+    ]
+  }
+}

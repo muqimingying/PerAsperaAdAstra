@@ -41,7 +41,7 @@ public class HeadphoneSoundHandler {
     private static final String STEREO_SUFFIX = "_stereo";
     /**
      * 离唱片机超过这个距离（格）、又没戴绑定到这台唱片机的耳机时，本地直接不播/停掉：
-     * 本来 20 格以外就听不见。走近之后会自动从当前进度接着放。
+     * 本来 30 格以外就听不见。走近之后会自动从当前进度接着放。
      */
     private static final double FAR_DISTANCE = 64.0D;
     /** 本地重试起播的最短间隔（刻）：声音意外被停掉时不至于每刻都重来一次。 */
@@ -59,7 +59,18 @@ public class HeadphoneSoundHandler {
     private static final Map<Machine, Tracks> PLAYING = new HashMap<>();
     /** 上次尝试为某台唱片机重新起播的游戏刻，用来限制重试频率。 */
     private static final Map<Machine, Long> RETRY_AT = new HashMap<>();
+    /**
+     * 区块没加载时戴着耳机远距离听完了的唱片：机器 → 放完的那条音轨。
+     * 玩家走回来、区块重新加载后，唱片机方块实体里存的进度还停在离开时的位置，
+     * 靠这个记下"已经放完了"，不要再从那里重播一遍，直接让唱臂回到托架。
+     */
+    private static final Map<Machine, ResourceLocation> REMOTE_ENDED = new HashMap<>();
     private static int cleanupTimer = 0;
+    /**
+     * 由 {@link #resumeIfSilent} 本地续播时，明确告诉 {@link #onPlaySound} 这次起播要从第几刻接着放。
+     * 只有"本地续播"才带进度；服务端发来的 1010（新唱片刚放上去）一律从头放，-1 表示不是续播。
+     */
+    private static long resumeOffsetTicks = -1L;
 
     /** 当前戴着的耳机及其所在的游戏刻：每刻最多查一次 Curios，避免两条音轨各自重复查。 */
     private static LocalPlayer cachedHeadPlayer;
@@ -115,11 +126,16 @@ public class HeadphoneSoundHandler {
             PerAsperaAdAstraMod.LOGGER.warn("[Per Aspera] 缺少立体声音轨：{}", stereoLocation);
         }
         RecordSoundInstance mono = new RecordSoundInstance(location, dimension, pos, false);
-        // 记下这首曲子有多长，用来区分"曲子放完了"和"玩家走远被引擎停掉"；
-        // 中途进来的玩家（或离开后又回到唱片机旁的玩家）：从唱片机当前放到的位置接着放，而不是从头放
+        // 记下这首曲子有多长，用来区分"曲子放完了"和"玩家走远被引擎停掉"。
+        // 只有本地续播（走近、音量调回、资源重载之后的 resumeIfSilent）才从当前进度接着放；
+        // 服务端发来的 1010 是刚放上唱片（或服务端重新起播），一律从曲头开始放，
+        // 不能再用方块实体里记住的客户端进度，否则取出唱片再放一次会接着上一次的位置继续。
         if (level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof RecordPlayerBlockEntity be) {
             final RecordSoundInstance stereoRef = stereo;
-            long offsetTicks = Math.max(0L, be.consumeClientOffsetTicks(level.getGameTime()));
+            long forcedOffset = resumeOffsetTicks;
+            long offsetTicks = Math.max(0L, forcedOffset >= 0L ? forcedOffset : 0L);
+            // 清掉方块实体里还没用掉的读档进度，避免之后误用
+            be.consumeClientOffsetTicks(level.getGameTime());
             JukeboxSong.fromStack(level.registryAccess(), be.getTheItem()).ifPresent(song -> {
                 float length = song.value().lengthInSeconds();
                 float offsetSeconds = Math.min(offsetTicks / 20.0F, Math.max(0.0F, length));
@@ -130,10 +146,11 @@ public class HeadphoneSoundHandler {
                     stereoRef.setStartOffsetSeconds(offsetSeconds);
                 }
             });
-            // 黑胶的转角和唱针进度也从曲子当前的位置数起
+            // 黑胶的转角和唱针进度也从这次起播的位置数起
             be.clientPlaybackStarted(level.getGameTime(), offsetTicks);
         }
         PLAYING.put(machine, new Tracks(mono, stereo));
+        REMOTE_ENDED.remove(machine);
         if (stereo != null) {
             minecraft.getSoundManager().play(stereo);
         }
@@ -146,6 +163,7 @@ public class HeadphoneSoundHandler {
         if (minecraft.player == null) {
             PLAYING.clear();
             RETRY_AT.clear();
+            REMOTE_ENDED.clear();
             cleanupTimer = 0;
             cachedHeadPlayer = null;
             cachedHeadGameTime = Long.MIN_VALUE;
@@ -221,11 +239,17 @@ public class HeadphoneSoundHandler {
             Tracks tracks = entry.getValue();
             // 只检查玩家当前所在维度的唱片机；别的维度那台区块已卸载，查不到方块也不该被当成"曲子放完了"
             boolean inCurrentDimension = level.dimension().equals(machine.dimension());
-            RecordPlayerBlockEntity blockEntity = inCurrentDimension
+            boolean chunkLoaded = inCurrentDimension && level.hasChunkAt(machine.pos());
+            // 区块没加载（走得太远、区块暂停/卸载）时，戴着绑定这台机器的耳机仍然算在远距离无线收听
+            boolean remote = inCurrentDimension && wantsStereo(player, machine.pos());
+            RecordPlayerBlockEntity blockEntity = chunkLoaded
                     && level.getBlockEntity(machine.pos()) instanceof RecordPlayerBlockEntity be ? be : null;
-            boolean hasRecord = blockEntity != null && !blockEntity.getTheItem().isEmpty();
-            boolean tooFar = inCurrentDimension && hasRecord
-                    && !isNear(player, machine.pos()) && !wantsStereo(player, machine.pos());
+            // 区块加载着就照常核对唱片还在不在；区块没加载时看不到方块，戴着绑定耳机就当作唱片还在
+            boolean hasRecord = chunkLoaded
+                    ? blockEntity != null && !blockEntity.getTheItem().isEmpty()
+                    : remote;
+            boolean tooFar = chunkLoaded && hasRecord
+                    && !isNear(player, machine.pos()) && !remote;
             boolean soundAlive = !volumeOff && (minecraft.getSoundManager().isActive(tracks.mono())
                     || (tracks.stereo() != null && minecraft.getSoundManager().isActive(tracks.stereo())));
             if (inCurrentDimension && soundAlive && hasRecord && !tooFar) {
@@ -235,12 +259,21 @@ public class HeadphoneSoundHandler {
             }
             stopTracks(minecraft, tracks);
             iterator.remove();
-            // 唱片还在机器里、声音却已经结束：说明这首曲子放完了，不要再自动从头播放。
-            // 走远被停、音量调 0 被停都不算放完，这些情况下唱片机方块实体会在条件满足时重新起播。
-            if (inCurrentDimension && hasRecord && !tooFar && !volumeOff && tracks.mono().likelyFinished()) {
+            if (inCurrentDimension && chunkLoaded && hasRecord && !tooFar && !volumeOff && tracks.mono().likelyFinished()) {
+                // 唱片还在机器里、声音却已经结束：说明这首曲子放完了，不要再自动从头播放。
+                // 走远被停、音量调 0 被停都不算放完，这些情况下唱片机方块实体会在条件满足时重新起播。
                 blockEntity.clientSongEnded();
+            } else if (inCurrentDimension && !chunkLoaded && hasRecord && tracks.mono().likelyFinished()) {
+                // 区块没加载，靠耳机远距离听完了：记下来，等区块重新加载后直接切到"放完"状态，不再重播
+                REMOTE_ENDED.put(machine, tracks.mono().getLocation());
             }
         }
+    }
+
+    /** 这台机器上这张唱片对应的音轨（唱片物品的编号就是音轨名，如 disc_07）。 */
+    private static ResourceLocation trackOf(ItemStack record) {
+        return ResourceLocation.fromNamespaceAndPath(PerAsperaAdAstraMod.MODID,
+                BuiltInRegistries.ITEM.getKey(record.getItem()).getPath());
     }
 
     /**
@@ -258,6 +291,17 @@ public class HeadphoneSoundHandler {
         Machine machine = new Machine(level.dimension(), pos);
         if (PLAYING.containsKey(machine) || !hasRecord(level, pos)) {
             return;
+        }
+        // 这张唱片之前戴着耳机在远处（区块没加载时）听完了：直接切到"放完"，不要从离开时的旧进度重播
+        ResourceLocation endedTrack = REMOTE_ENDED.get(machine);
+        if (endedTrack != null) {
+            if (level.getBlockEntity(pos) instanceof RecordPlayerBlockEntity ended
+                    && trackOf(ended.getTheItem()).equals(endedTrack)) {
+                ended.clientSongEnded();
+                return;
+            }
+            // 唱片换过了，之前那条记录作废
+            REMOTE_ENDED.remove(machine);
         }
         if (minecraft.options.getSoundSourceVolume(SoundSource.RECORDS) <= 0.0F
                 || minecraft.options.getSoundSourceVolume(SoundSource.MASTER) <= 0.0F
@@ -278,7 +322,13 @@ public class HeadphoneSoundHandler {
             int songId = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.JUKEBOX_SONG)
                     .getId(song.value());
             if (songId >= 0) {
-                minecraft.levelRenderer.levelEvent(1010, pos, songId);
+                // 本地续播：把方块实体记住的进度明确传给 onPlaySound，让它从这里接着放
+                resumeOffsetTicks = Math.max(0L, blockEntity.consumeClientOffsetTicks(gameTime));
+                try {
+                    minecraft.levelRenderer.levelEvent(1010, pos, songId);
+                } finally {
+                    resumeOffsetTicks = -1L;
+                }
             }
         });
     }

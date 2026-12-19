@@ -6,6 +6,7 @@
   "block.perasperaadastra.doll_brown": "Brown Little Tong Plush",
   "block.perasperaadastra.doll_blue": "Blue Little Tong Plush",
   "block.perasperaadastra.doll_pink": "Pink Little Tong Plush",
+  "block.perasperaadastra.doll_ugly_fish": "Big Ugly Fish Plush",
   "item.perasperaadastra.disc": "Vinyl Record",
   "item.perasperaadastra.disc_01": "Vinyl Record",
   "jukebox_song.perasperaadastra.disc_01": "A Rusty Dream (from Cyberpunk Edgerunners 2) — DOUDOU",
@@ -146,5 +147,7 @@
   "subtitles.perasperaadastra.record_player_lid_open": "Record player: opens dust cover",
   "subtitles.perasperaadastra.record_player_lid_close": "Record player: closes dust cover",
   "entity.perasperaadastra.chested_skeleton_horse": "Chested Skeleton Horse",
-  "item.perasperaadastra.chested_skeleton_horse_spawn_egg": "Chested Skeleton Horse Spawn Egg"
+  "item.perasperaadastra.chested_skeleton_horse_spawn_egg": "Chested Skeleton Horse Spawn Egg",
+  "entity.perasperaadastra.ugly_fish": "Ugly Fish",
+  "item.perasperaadastra.ugly_fish_spawn_egg": "Ugly Fish Spawn Egg"
 }

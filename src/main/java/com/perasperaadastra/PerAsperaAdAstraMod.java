@@ -44,6 +44,16 @@ public class PerAsperaAdAstraMod {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS =
             DeferredRegister.create(Registries.SOUND_EVENT, MODID);
+    /**
+     * 本模组自己的音效（小嗵的叫声、唱片机盖子的声音）单独放在一个命名空间里。
+     * 音频包（perasperaadastra-extras）里带了一个资源包，它用自己的
+     * {@code assets/perasperaadastra/sounds.json} 定义了唱片的声音；同名的文件会整个盖掉本模组
+     * 原来的 {@code assets/perasperaadastra/sounds.json}，导致小嗵的音效消失。
+     * 换到独立的命名空间后，两边各用各的 sounds.json，互不覆盖。
+     */
+    public static final String SFX_NAMESPACE = MODID + "_sfx";
+    public static final DeferredRegister<SoundEvent> SFX_SOUND_EVENTS =
+            DeferredRegister.create(Registries.SOUND_EVENT, SFX_NAMESPACE);
     // 注意：JUKEBOX_SONG 是动态注册表（随存档从数据包加载），不能在这里注册，
     // 只能提供 data/<modid>/jukebox_song/<id>.json，物品靠 ResourceKey 引用它。
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
@@ -86,14 +96,14 @@ public class PerAsperaAdAstraMod {
                     .sound(SoundType.WOOL)));
 
     /**
-     * 小嗵的五种毛色对应的物品，下标就是方块状态 color 的值，也是贴图的下标：
-     * 0 白色（最初的配色，物品名仍是 doll）、1 灰色、2 棕色、3 蓝色、4 粉色。
-     * 它们放下后是同一个方块，只是颜色不同。
+     * 玩偶对应的物品，下标就是方块状态 color 的值：
+     * 0 白色（最初的配色，物品名仍是 doll）、1 灰色、2 棕色、3 蓝色、4 粉色的小嗵，5 大丑鱼。
+     * 它们放下后是同一个方块，只是样式不同。
      */
     public static final List<DeferredItem<net.minecraft.world.item.BlockItem>> DOLL_ITEMS = new ArrayList<>();
 
     static {
-        String[] colorIds = {"doll", "doll_gray", "doll_brown", "doll_blue", "doll_pink"};
+        String[] colorIds = {"doll", "doll_gray", "doll_brown", "doll_blue", "doll_pink", "doll_ugly_fish"};
         for (int color = 0; color < colorIds.length; color++) {
             int finalColor = color;
             DOLL_ITEMS.add(ITEMS.register(colorIds[color], () -> new net.minecraft.world.item.BlockItem(DOLL.get(),
@@ -164,26 +174,43 @@ public class PerAsperaAdAstraMod {
                     () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(
                             CHESTED_SKELETON_HORSE, 0xE8E6DF, 0x4A4A46, new Item.Properties()));
 
+    // ===== 丑鱼 =====
+    /**
+     * 丑鱼：一张画着白鱼的纸片，平时和普通的鱼一样在海里、河里游。
+     * 每隔 33 秒浮到水面上方 2 格洒一次水；玩家在它身边待 3 秒它会飘到玩家头上洒水。宽 1 格、高半格。
+     */
+    public static final DeferredHolder<EntityType<?>, EntityType<UglyFish>> UGLY_FISH = ENTITIES.register("ugly_fish",
+            () -> EntityType.Builder.of(UglyFish::new, MobCategory.WATER_CREATURE)
+                    .sized(1.0F, 0.5F)
+                    .clientTrackingRange(8)
+                    .build("ugly_fish"));
+
+    /** 丑鱼的刷怪蛋。蛋壳是浅蓝色，斑点是深蓝色，像画着鱼的水面。 */
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> UGLY_FISH_SPAWN_EGG =
+            ITEMS.register("ugly_fish_spawn_egg",
+                    () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(
+                            UGLY_FISH, 0xDCEFF7, 0x1E3A5F, new Item.Properties()));
+
     /** 小嗵受伤的声音。 */
-    public static final DeferredHolder<SoundEvent, SoundEvent> DOLL_HURT = SOUND_EVENTS.register("doll_hurt",
-            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MODID, "doll_hurt")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOLL_HURT = SFX_SOUND_EVENTS.register("doll_hurt",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(SFX_NAMESPACE, "doll_hurt")));
     /** 小嗵平时的叫声。 */
-    public static final DeferredHolder<SoundEvent, SoundEvent> DOLL_AMBIENT = SOUND_EVENTS.register("doll_ambient",
-            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MODID, "doll_ambient")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOLL_AMBIENT = SFX_SOUND_EVENTS.register("doll_ambient",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(SFX_NAMESPACE, "doll_ambient")));
     /** 小嗵死亡的声音。 */
-    public static final DeferredHolder<SoundEvent, SoundEvent> DOLL_DEATH = SOUND_EVENTS.register("doll_death",
-            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MODID, "doll_death")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOLL_DEATH = SFX_SOUND_EVENTS.register("doll_death",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(SFX_NAMESPACE, "doll_death")));
 
     /**
      * 唱片机防尘盖打开/合上的声音。音效文件用的是原版箱子的那一组，
      * 但事件是自己的，所以字幕显示"唱片机：打开防尘盖"，而不是"箱子：开启"。
      */
     public static final DeferredHolder<SoundEvent, SoundEvent> RECORD_PLAYER_LID_OPEN =
-            SOUND_EVENTS.register("record_player_lid_open",
-                    () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MODID, "record_player_lid_open")));
+            SFX_SOUND_EVENTS.register("record_player_lid_open",
+                    () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(SFX_NAMESPACE, "record_player_lid_open")));
     public static final DeferredHolder<SoundEvent, SoundEvent> RECORD_PLAYER_LID_CLOSE =
-            SOUND_EVENTS.register("record_player_lid_close",
-                    () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MODID, "record_player_lid_close")));
+            SFX_SOUND_EVENTS.register("record_player_lid_close",
+                    () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(SFX_NAMESPACE, "record_player_lid_close")));
 
     // ===== 汉堡 =====
     /** 吃了恢复 4.5 格饱食度（9 点），也是驯服小嗵用的食物。 */
@@ -257,6 +284,7 @@ public class PerAsperaAdAstraMod {
                             output.accept(egg.get());
                         }
                         output.accept(HORSE_SPAWN_EGG.get());
+                        output.accept(UGLY_FISH_SPAWN_EGG.get());
                         for (DeferredItem<net.minecraft.world.item.BlockItem> doll : DOLL_ITEMS) {
                             output.accept(doll.get());
                         }
@@ -267,6 +295,7 @@ public class PerAsperaAdAstraMod {
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         SOUND_EVENTS.register(modEventBus);
+        SFX_SOUND_EVENTS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
         ENTITIES.register(modEventBus);
         CREATIVE_TABS.register(modEventBus);

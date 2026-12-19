@@ -10,6 +10,7 @@ import com.perasperaadastra.client.DollModel;
 import com.perasperaadastra.client.DollRenderer;
 import com.perasperaadastra.client.HeadphonesItemRenderer;
 import com.perasperaadastra.client.HeadphonesModel;
+import com.perasperaadastra.client.UglyFishRenderer;
 import com.perasperaadastra.client.RecordPlayerItemRenderer;
 import com.perasperaadastra.client.RecordPlayerRenderer;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
@@ -49,6 +50,7 @@ public class PerAsperaAdAstraModClient {
         event.registerEntityRenderer(PerAsperaAdAstraMod.DOLL_ENTITY.get(), DollEntityRenderer::new);
         // 驮箱骷髅马：骷髅马的模型和贴图，外加一层箱子
         event.registerEntityRenderer(PerAsperaAdAstraMod.CHESTED_SKELETON_HORSE.get(), ChestedSkeletonHorseRenderer::new);
+        event.registerEntityRenderer(PerAsperaAdAstraMod.UGLY_FISH.get(), UglyFishRenderer::new);
     }
 
     /** 每一帧画界面之前，清空"这一帧已经画过哪些唱片"的记录（按 Shift 只在鼠标指着的那一格显示黑胶模型要用到）。 */

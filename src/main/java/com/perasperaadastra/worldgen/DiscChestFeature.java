@@ -90,7 +90,7 @@ public class DiscChestFeature extends Feature<DiscChestConfiguration> {
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 
         BlockPos chestPos = switch (config.mode()) {
-            case BURIED -> findBuried(level, origin, cursor);
+            case BURIED -> findBuried(level, origin, cursor, random);
             case UNDER_MUSHROOM -> findUnderMushroom(level, origin, cursor);
             case UNDER_LARGE_OAK -> random.nextFloat() < LARGE_OAK_CHANCE
                     ? findUnderLargeOak(level, origin, cursor) : null;
@@ -152,7 +152,7 @@ public class DiscChestFeature extends Feature<DiscChestConfiguration> {
     }
 
     /** 从地表往下数 5~14 格，找到一串连续三格实心方块，把最下面那格换成箱子。 */
-    private static BlockPos findBuried(WorldGenLevel level, BlockPos origin, BlockPos.MutableBlockPos cursor) {
+    private static BlockPos findBuried(WorldGenLevel level, BlockPos origin, BlockPos.MutableBlockPos cursor, RandomSource random) {
         int x = origin.getX();
         int z = origin.getZ();
         int minY = level.getMinBuildHeight();
@@ -160,7 +160,8 @@ public class DiscChestFeature extends Feature<DiscChestConfiguration> {
         if (surface < minY + 20) {
             return null;
         }
-        int y = surface - 5 - level.getRandom().nextInt(10);
+        // 用世界生成自己的随机数（工作线程安全），不去动主线程的 level.getRandom()
+        int y = surface - 5 - random.nextInt(10);
         while (y > minY + 2) {
             cursor.set(x, y, z);
             if (isSolidGround(level.getBlockState(cursor))
