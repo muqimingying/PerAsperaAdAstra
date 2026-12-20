@@ -73,9 +73,7 @@ public class DollBlockEntity extends BlockEntity {
         }
         setter.set(level.getGameTime());
         this.setChanged();
-        level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
-        // 只改方块实体数据（方块状态没变）时 sendBlockUpdated 不会把数据推给客户端，
-        // 所以这里直接把更新包发给附近玩家，保证跳跃/洒水动画一定从头开始放
+        // 方块状态没变，这里不能只靠 sendBlockUpdated：直接把更新包发给附近玩家，保证跳跃/洒水动画一定从头开始放
         if (level instanceof net.minecraft.server.level.ServerLevel server) {
             Packet<ClientGamePacketListener> packet = ClientboundBlockEntityDataPacket.create(this);
             double x = this.worldPosition.getX() + 0.5;

@@ -1,0 +1,30 @@
+{
+  "name": "小嗵",
+  "category": "perasperaadastra:creatures",
+  "icon": "perasperaadastra:doll_spawn_egg",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "entity",
+      "entity": "perasperaadastra:doll",
+      "text": "一种毛茸茸的小生物，偶尔出现在森林里。它有五种毛色：白色最常见，灰色、棕色、蓝色和粉色较少见。"
+    },
+    {
+      "type": "text",
+      "title": "驯服",
+      "text": "$(li)给它喂一个$(l:perasperaadastra:doll#burger)汉堡$()，每次有三分之一的机会驯服成功，和狼一样。$(li)驯服后的小嗵会跟着你。空手右键可以让它坐下等候，或者重新站起来。$(li)给已驯服的小嗵喂汉堡可以回复它的生命值。$(br2)小嗵不会繁殖。"
+    },
+    {
+      "type": "crafting",
+      "recipe": "perasperaadastra:burger",
+      "title": "汉堡",
+      "anchor": "burger",
+      "text": "吃了恢复 4.5 格饱食度。村庄的箱子里也能找到汉堡。"
+    },
+    {
+      "type": "text",
+      "title": "稀有掉落物",
+      "text": "被玩家打死的小嗵有很小的概率（5%，每级抢夺多 1%）掉落与自己毛色相同的小嗵玩偶。$(br2)玩偶也可以自己制作，见$(l:perasperaadastra:dolls)小嗵玩偶$()。"
+    }
+  ]
+}

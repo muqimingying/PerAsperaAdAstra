@@ -91,6 +91,8 @@
   "item.perasperaadastra.disc_41": "黑胶唱片",
   "jukebox_song.perasperaadastra.disc_41": "阿姐鼓 — 森川",
   "item.perasperaadastra.headphones": "耳机",
+  "item.perasperaadastra.guide_book": "循此苦旅 以达天际 指南",
+  "book.perasperaadastra.landing": "循此苦旅，以达天际。$(br2)本指南介绍唱片机、全部 41 张唱片、耳机以及本模组的生物。$(br2)点击右侧的标签页浏览本指南。",
   "entity.perasperaadastra.doll": "小嗵",
   "item.perasperaadastra.burger": "汉堡",
   "item.perasperaadastra.doll_spawn_egg": "白色小嗵刷怪蛋",
@@ -149,5 +151,6 @@
   "entity.perasperaadastra.chested_skeleton_horse": "驮箱骷髅马",
   "item.perasperaadastra.chested_skeleton_horse_spawn_egg": "驮箱骷髅马刷怪蛋",
   "entity.perasperaadastra.ugly_fish": "丑鱼",
-  "item.perasperaadastra.ugly_fish_spawn_egg": "丑鱼刷怪蛋"
+  "item.perasperaadastra.ugly_fish_spawn_egg": "丑鱼刷怪蛋",
+  "item.perasperaadastra.ugly_fish_bucket": "丑鱼桶"
 }

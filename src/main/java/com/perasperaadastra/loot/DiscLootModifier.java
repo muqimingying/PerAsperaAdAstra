@@ -101,12 +101,14 @@ public class DiscLootModifier extends LootModifier {
 
         // 先看这个结构整体的结果（丛林神庙用：一座神庙先决定出不出、出哪一张）
         String table;
+        // 键里只用逗号连接表名，不带上 List.toString() 的方括号和空格，存档里的记录更短
+        String pickKey = structureKey + "|pick|" + String.join(",", this.tables);
         if (this.structureChance.isPresent()) {
-            int choice = data.value(structureKey + "|pick|" + this.tables);
+            int choice = data.value(pickKey);
             if (choice == DiscLootData.UNSET) {
                 choice = context.getRandom().nextFloat() < this.structureChance.get()
                         ? context.getRandom().nextInt(this.tables.size()) : DiscLootData.NONE;
-                data.put(structureKey + "|pick|" + this.tables, choice);
+                data.put(pickKey, choice);
             }
             if (choice == DiscLootData.NONE) {
                 return generatedLoot;

@@ -1,0 +1,61 @@
+{
+  "name": "Vinyl Records",
+  "category": "perasperaadastra:basics",
+  "icon": "perasperaadastra:disc_23",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "perasperaadastra:random_spotlight",
+      "item": [
+        "perasperaadastra:disc_01",
+        "perasperaadastra:disc_02",
+        "perasperaadastra:disc_03",
+        "perasperaadastra:disc_04",
+        "perasperaadastra:disc_05",
+        "perasperaadastra:disc_06",
+        "perasperaadastra:disc_07",
+        "perasperaadastra:disc_08",
+        "perasperaadastra:disc_09",
+        "perasperaadastra:disc_10",
+        "perasperaadastra:disc_11",
+        "perasperaadastra:disc_12",
+        "perasperaadastra:disc_13",
+        "perasperaadastra:disc_14",
+        "perasperaadastra:disc_15",
+        "perasperaadastra:disc_16",
+        "perasperaadastra:disc_17",
+        "perasperaadastra:disc_18",
+        "perasperaadastra:disc_19",
+        "perasperaadastra:disc_20",
+        "perasperaadastra:disc_21",
+        "perasperaadastra:disc_22",
+        "perasperaadastra:disc_23",
+        "perasperaadastra:disc_24",
+        "perasperaadastra:disc_25",
+        "perasperaadastra:disc_26",
+        "perasperaadastra:disc_27",
+        "perasperaadastra:disc_28",
+        "perasperaadastra:disc_29",
+        "perasperaadastra:disc_30",
+        "perasperaadastra:disc_31",
+        "perasperaadastra:disc_32",
+        "perasperaadastra:disc_33",
+        "perasperaadastra:disc_34",
+        "perasperaadastra:disc_35",
+        "perasperaadastra:disc_36",
+        "perasperaadastra:disc_37",
+        "perasperaadastra:disc_38",
+        "perasperaadastra:disc_39",
+        "perasperaadastra:disc_40",
+        "perasperaadastra:disc_41"
+      ],
+      "title": "Black Vinyl",
+      "text": "The mod adds $(thing)41 vinyl records$(), all songs by DOUDOU."
+    },
+    {
+      "type": "text",
+      "title": "Telling Them Apart",
+      "text": "Every record is simply called $(item)Vinyl Record$(), just like a real record crate: you tell them apart by the cover art. Hover over one to see its title.$(br2)They also play in the vanilla jukebox.$(br2)Records cannot be crafted. You have to find them in the world. See $(l:perasperaadastra:disc_hunting)Disc Hunting$() for every location."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "开始之前",
+  "category": "perasperaadastra:basics",
+  "icon": "minecraft:book",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "text",
+      "title": "前置模组",
+      "text": "本模组需要同时安装另外三个模组：$(li)$(bold)音频包$()（perasperaadastra_audio）：41 张唱片的音乐和全部音效都在里面，缺少它时唱片是静音的。$(li)$(bold)Curios$()：耳机和戴在头上的玩偶放在它的头饰栏里。$(li)$(bold)Patchouli$()：用来显示你正在看的这本指南。$(br2)缺少其中任何一个，游戏都不会启动。"
+    },
+    {
+      "type": "text",
+      "title": "关于声音",
+      "text": "唱片以$(thing)带方位的单声道$()从唱片机位置播出，所以能听出音乐是从哪个方向传来的。戴上$(l:perasperaadastra:headphones)耳机$()后会切换为立体声。$(br2)用一本书和一个音符盒可以随时再做出这本指南。"
+    },
+    {
+      "type": "crafting",
+      "recipe": "perasperaadastra:guide_book"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "name": "Little Tong",
+  "category": "perasperaadastra:creatures",
+  "icon": "perasperaadastra:doll_spawn_egg",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "entity",
+      "entity": "perasperaadastra:doll",
+      "text": "A small fluffy creature that occasionally appears in forests. It comes in five coat colours: white is the most common, and gray, brown, blue and pink are rarer."
+    },
+    {
+      "type": "text",
+      "title": "Taming",
+      "text": "$(li)Feed it a $(l:perasperaadastra:doll#burger)burger$(): each one has a one in three chance of taming it, just like a wolf.$(li)A tamed Little Tong follows you. Right-click it with an empty hand to make it sit and wait, or stand up again.$(li)Feed a tamed one a burger to heal it.$(br2)They do not breed."
+    },
+    {
+      "type": "crafting",
+      "recipe": "perasperaadastra:burger",
+      "title": "Burger",
+      "anchor": "burger",
+      "text": "Restores 4.5 hunger icons. Burgers can also be found in village chests."
+    },
+    {
+      "type": "text",
+      "title": "A Rare Drop",
+      "text": "A Little Tong that is killed by a player has a small chance (5%, plus 1% per level of Looting) to drop a plush figure of the same colour.$(br2)You can also craft the dolls yourself. See $(l:perasperaadastra:dolls)Dolls$()."
+    }
+  ]
+}

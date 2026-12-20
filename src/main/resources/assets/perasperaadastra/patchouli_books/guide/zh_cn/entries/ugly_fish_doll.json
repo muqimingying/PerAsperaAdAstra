@@ -1,0 +1,23 @@
+{
+  "name": "大丑鱼玩偶",
+  "category": "perasperaadastra:dolls",
+  "icon": "perasperaadastra:doll_ugly_fish",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "crafting",
+      "recipe": "perasperaadastra:doll_ugly_fish",
+      "text": "一张画着白鱼的纸片，和丑鱼实体一模一样。"
+    },
+    {
+      "type": "text",
+      "title": "小型洒水",
+      "text": "放下后右键点它：纸片鱼会向上升 1 格，洒水 3 秒，然后落回原处。$(br2)它飘在空中的时候，可以直接从下面走过去。"
+    },
+    {
+      "type": "text",
+      "title": "戴在头上",
+      "text": "它也可以放进 Curios 的$(thing)头饰$()栏。$(br2)戴着它时，每隔 33 秒它会升到你头顶上方 1 格处洒水 3 秒。洒水期间你会获得和丑鱼实体相同的增益：5 秒的幸运、抗性、生命恢复和伤害吸收。$(br2)详见$(l:perasperaadastra:ugly_fish)丑鱼$()。"
+    }
+  ]
+}

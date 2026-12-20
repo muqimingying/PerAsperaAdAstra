@@ -1,0 +1,22 @@
+{
+  "name": "耳机",
+  "category": "perasperaadastra:listening",
+  "icon": "perasperaadastra:headphones",
+  "pages": [
+    {
+      "type": "crafting",
+      "recipe": "perasperaadastra:headphones",
+      "text": "无线耳机，用立体声播放唱片机正在播放的音乐。"
+    },
+    {
+      "type": "text",
+      "title": "绑定与佩戴",
+      "text": "$(li)拿着耳机、$(bold)按住 Shift 右键唱片机$()：把耳机绑定到这台唱片机，再按一次可解除绑定。$(li)拿着耳机$(bold)右键$()：戴到头上。耳机只能放进 Curios 的$(thing)头饰$()栏，不能放进头盔栏。$(br2)戴着已绑定的耳机时，这台唱片机的唱片由单声道切换为$(thing)立体声$()。戴上或摘下都不会打断播放。"
+    },
+    {
+      "type": "text",
+      "title": "无线收听",
+      "text": "$(li)只要这台唱片机还在播放，无论走多远，甚至在别的维度，戴着耳机都能听到。$(li)摘下耳机后，只有在唱片机约 30 格以内才能听到。$(li)唱片机还在播放时，随时戴上耳机都能从歌曲当前的位置接着听，不会从头开始。$(br2)切换维度或重新读档后，播放进度也会保持同步。"
+    }
+  ]
+}

@@ -66,10 +66,27 @@ public class RecordSoundInstance extends AbstractSoundInstance implements Tickab
     private boolean stopped;
     /** 这条音轨开始播放时的系统时间（毫秒），用来判断曲子是否已经放完。 */
     private final long startedAtMillis = net.minecraft.Util.getMillis();
+    /** 这条音轨最后一次还活着（每刻被声音引擎走到）时的系统时间（毫秒），用来算切换维度后从哪一秒接着放。 */
+    private long lastAliveMillis = net.minecraft.Util.getMillis();
     /** 这首曲子的长度（秒）；不知道时为 -1。 */
     private float songSeconds = -1.0F;
     /** 从曲子的第几秒开始放（0 = 从头）。中途进入世界/回到唱片机旁时，从当前进度接着放。 */
     private float startOffsetSeconds = 0.0F;
+
+    /** 这首曲子的长度（秒）；不知道时为 -1。 */
+    public float getSongLengthSeconds() {
+        return this.songSeconds;
+    }
+
+    /** 这条音轨最后一次还活着（每刻被声音引擎走到）时的系统时间（毫秒）；没活着的一直停在停下的那一刻。 */
+    public long lastAliveMillis() {
+        return this.lastAliveMillis;
+    }
+
+    /** 这条音轨现在放到了曲子的第几秒（按最后一次还活着的时候算，停掉之后的空档不算进去）。 */
+    public float progressSeconds() {
+        return this.startOffsetSeconds + Math.max(0L, this.lastAliveMillis - this.startedAtMillis) / 1000.0F;
+    }
 
     /** 由 {@link HeadphoneSoundHandler} 在登记这条音轨时告诉它曲子有多长。 */
     public void setSongLength(float seconds) {
@@ -171,19 +188,29 @@ public class RecordSoundInstance extends AbstractSoundInstance implements Tickab
         if (this.stopped) {
             return;
         }
+        this.lastAliveMillis = net.minecraft.Util.getMillis();
         LocalPlayer player = Minecraft.getInstance().player;
         Level level = player == null ? null : player.level();
-        if (level == null || !level.dimension().equals(this.dimension)) {
+        if (level == null) {
             this.requestStop();
             return;
         }
-        if (level.hasChunkAt(this.machinePos)) {
+        if (!level.dimension().equals(this.dimension)) {
+            // 人在别的维度：看不到唱片机，方块实体也不加载。只有戴着绑定这台唱片机的耳机才能继续无线收听。
+            // 不戴耳机就停；戴着的话两条音轨都跟着走——单声道那条不发声（音量见 refreshVolume），
+            // 但保持进度，这样回到唱片机所在维度、摘下耳机时能立刻接上当前进度，
+            // 切换维度后重建音轨时也拿得到准确的播放进度。
+            if (!HeadphoneSoundHandler.wantsStereo(player, this.dimension, this.machinePos)) {
+                this.requestStop();
+                return;
+            }
+        } else if (HeadphoneSoundHandler.isChunkLoaded(level, this.machinePos)) {
             if (!hasRecord(level, this.machinePos)) {
                 this.requestStop();
                 return;
             }
-        } else if (!this.stereo || !HeadphoneSoundHandler.wantsStereo(player, this.machinePos)) {
-            // 区块没有加载（走远了，区块暂停/卸载）：只有戴着绑定这台唱片机的耳机才能继续远距离无线收听，
+        } else if (!this.stereo || !HeadphoneSoundHandler.wantsStereo(player, this.dimension, this.machinePos)) {
+            // 区块没有加载（走远了，区块卸载）：只有戴着绑定这台唱片机的耳机才能继续远距离无线收听，
             // 其余情况下听不到，直接把音轨停掉
             this.requestStop();
             return;
@@ -203,20 +230,25 @@ public class RecordSoundInstance extends AbstractSoundInstance implements Tickab
 
     private void refreshVolume() {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || !player.level().dimension().equals(this.dimension)) {
+        if (player == null) {
             this.requestStop();
+            return;
+        }
+        boolean stereoOn = HeadphoneSoundHandler.wantsStereo(player, this.dimension, this.machinePos);
+        if (this.stereo) {
+            // 耳机：戴着就不随距离衰减，人在别的维度也照常听到；摘下就几乎没声
+            this.volume = stereoOn ? MAX_VOLUME : SILENT_VOLUME;
+            return;
+        }
+        if (!player.level().dimension().equals(this.dimension)) {
+            // 单声道只在唱片机所在的维度里出声；人在别的维度时戴着耳机听的是立体声那条
+            this.volume = SILENT_VOLUME;
             return;
         }
         double distance = player.position().distanceTo(Vec3.atCenterOf(this.machinePos));
         // 0 格时为 1，到 SILENT_DISTANCE 时减到 0；再平方一下，走远时减弱得更明显
         float byDistance = (float) Mth.clamp(1.0D - distance / (double) SILENT_DISTANCE, 0.0D, 1.0D);
         byDistance = byDistance * byDistance;
-        boolean stereoOn = HeadphoneSoundHandler.wantsStereo(player, this.machinePos);
-        if (this.stereo) {
-            // 耳机：戴着就不随距离衰减，摘下就几乎没声
-            this.volume = stereoOn ? MAX_VOLUME : SILENT_VOLUME;
-            return;
-        }
         // 没戴耳机时只听唱片机位置上的单声道，随距离减弱
         this.volume = Math.max(MAX_VOLUME * byDistance * (stereoOn ? 0.0F : 1.0F), SILENT_VOLUME);
     }

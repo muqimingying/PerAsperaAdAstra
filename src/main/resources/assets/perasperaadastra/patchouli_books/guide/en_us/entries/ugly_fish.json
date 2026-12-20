@@ -1,0 +1,19 @@
+{
+  "name": "Ugly Fish",
+  "category": "perasperaadastra:creatures",
+  "icon": "perasperaadastra:ugly_fish_spawn_egg",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "entity",
+      "entity": "perasperaadastra:ugly_fish",
+      "scale": 1.2,
+      "text": "A paper-thin fish with a white fish painted on it. It swims in oceans and rivers like any ordinary fish."
+    },
+    {
+      "type": "text",
+      "title": "Making It Rain",
+      "text": "Every 33 seconds the Ugly Fish rises two blocks above the water and sprays water for three seconds before diving back.$(br2)Stay within three blocks of one for seven seconds and it floats up above your head to spray you instead.$(br2)Anyone caught in the spray gains Luck, Resistance, Regeneration and Absorption for five seconds."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Little Tong Plush",
+  "category": "perasperaadastra:dolls",
+  "icon": "perasperaadastra:doll",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "crafting",
+      "recipe": "perasperaadastra:doll",
+      "recipe2": "perasperaadastra:doll_gray",
+      "text": "Sew one from wool and string. The colour of the wool sets the colour of the doll."
+    },
+    {
+      "type": "crafting",
+      "recipe": "perasperaadastra:doll_brown",
+      "recipe2": "perasperaadastra:doll_blue"
+    },
+    {
+      "type": "crafting",
+      "recipe": "perasperaadastra:doll_pink"
+    },
+    {
+      "type": "text",
+      "title": "Displaying Them",
+      "text": "Place a plush on top of a block and it faces you. Right-click it and it jumps with a little squeak.$(br2)Five colours: white, gray, brown, blue and pink.$(br2)For the paper fish, see $(l:perasperaadastra:ugly_fish_doll)Big Ugly Fish Plush$()."
+    }
+  ]
+}

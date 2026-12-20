@@ -1,0 +1,22 @@
+{
+  "name": "Headphones",
+  "category": "perasperaadastra:listening",
+  "icon": "perasperaadastra:headphones",
+  "pages": [
+    {
+      "type": "crafting",
+      "recipe": "perasperaadastra:headphones",
+      "text": "Wireless headphones that play the stereo version of whatever your record player is playing."
+    },
+    {
+      "type": "text",
+      "title": "Pairing and Wearing",
+      "text": "$(li)$(bold)Shift + right-click a record player$() while holding the headphones: pairs them to that player. Do it again to unpair.$(li)$(bold)Right-click$() while holding them: puts them on. Headphones only fit in the Curios $(thing)head$() slot, not the helmet slot.$(br2)While you wear headphones paired to a player, its records switch from mono to $(thing)stereo$(). Putting them on or taking them off never interrupts the music."
+    },
+    {
+      "type": "text",
+      "title": "Wireless Range",
+      "text": "$(li)As long as that record player keeps playing, you hear it no matter how far away you are, even from another dimension.$(li)Take the headphones off and you only hear the music within about 30 blocks of the player.$(li)A paired record player that is still playing can be picked up again at any time: put the headphones back on and the song continues from where it is, not from the start.$(br2)Record audio stays in sync when you change dimension or reload the world."
+    }
+  ]
+}

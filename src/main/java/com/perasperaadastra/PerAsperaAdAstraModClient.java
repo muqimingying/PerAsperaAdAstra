@@ -36,8 +36,13 @@ public class PerAsperaAdAstraModClient {
 
     @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event) {
-        // Curios 是必需前置：耳机在头饰栏里，渲染交给 Curios 的渲染层
+        // Curios 是必需前置：耳机、大丑鱼玩偶都在头饰栏里，渲染交给 Curios 的渲染层
         event.enqueueWork(CuriosHeadphonesRenderer::register);
+        event.enqueueWork(com.perasperaadastra.client.CuriosUglyFishDollRenderer::register);
+        // 指南书：注册自定义的"随机聚光灯"页面类型（每秒从全部唱片里随机抽一张展示）
+        event.enqueueWork(() -> vazkii.patchouli.client.book.ClientBookRegistry.INSTANCE.pageTypes.put(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(PerAsperaAdAstraMod.MODID, "random_spotlight"),
+                com.perasperaadastra.client.RandomSpotlightPage.class));
         PerAsperaAdAstraMod.LOGGER.info("[Per Aspera] 客户端启动完成");
     }
 

@@ -1,0 +1,19 @@
+{
+  "name": "丑鱼",
+  "category": "perasperaadastra:creatures",
+  "icon": "perasperaadastra:ugly_fish_spawn_egg",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "entity",
+      "entity": "perasperaadastra:ugly_fish",
+      "scale": 1.2,
+      "text": "一张画着白鱼的纸片。它和普通的鱼一样在海洋和河流里游动。"
+    },
+    {
+      "type": "text",
+      "title": "洒水",
+      "text": "丑鱼每隔 33 秒会浮到水面上方 2 格处洒水 3 秒，然后落回水里。$(br2)在它 3 格以内待满 7 秒，它会飘到你头顶上洒水。$(br2)被水淋到的玩家会获得 5 秒的幸运、抗性、生命恢复和伤害吸收。"
+    }
+  ]
+}

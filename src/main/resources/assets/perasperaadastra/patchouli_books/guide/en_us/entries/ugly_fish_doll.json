@@ -1,0 +1,23 @@
+{
+  "name": "Big Ugly Fish Plush",
+  "category": "perasperaadastra:dolls",
+  "icon": "perasperaadastra:doll_ugly_fish",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "crafting",
+      "recipe": "perasperaadastra:doll_ugly_fish",
+      "text": "A paper sheet with a white fish painted on it, the same as the living Ugly Fish."
+    },
+    {
+      "type": "text",
+      "title": "A Little Rain",
+      "text": "Place it and right-click: the fish floats one block up, sprays water for three seconds, then settles back down.$(br2)While it floats, you can walk through the space underneath it."
+    },
+    {
+      "type": "text",
+      "title": "Wear It",
+      "text": "The doll also fits in the Curios $(thing)head$() slot.$(br2)While worn, every 33 seconds it rises one block above your head and sprays water for three seconds. While it sprays, you gain the same effects as from the living fish: Luck, Resistance, Regeneration and Absorption for five seconds.$(br2)See $(l:perasperaadastra:ugly_fish)Ugly Fish$()."
+    }
+  ]
+}

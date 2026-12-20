@@ -82,6 +82,10 @@ public class HeadphonesItem extends Item implements Equipable {
         stack.set(DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
     }
 
+    /** 上一次比较过的维度及其名字；唱片机通常都在同一维度里，不用每次都把维度名重新拼一遍。 */
+    private static ResourceKey<Level> cachedDimension;
+    private static String cachedDimensionName = "";
+
     /** 这副耳机是否绑定在这个维度的这个位置上（只读，不复制物品数据；每刻都会调，要快）。 */
     public static boolean isBoundTo(ItemStack stack, ResourceKey<Level> dimension, BlockPos pos) {
         net.minecraft.world.item.component.CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
@@ -90,9 +94,15 @@ public class HeadphonesItem extends Item implements Equipable {
         }
         CompoundTag tag = customData.getUnsafe();
         int[] bound = tag.getIntArray(TAG_POS);
-        return bound.length == 3
-                && bound[0] == pos.getX() && bound[1] == pos.getY() && bound[2] == pos.getZ()
-                && dimension.location().toString().equals(tag.getString(TAG_DIMENSION));
+        if (bound.length != 3
+                || bound[0] != pos.getX() || bound[1] != pos.getY() || bound[2] != pos.getZ()) {
+            return false;
+        }
+        if (dimension != cachedDimension) {
+            cachedDimension = dimension;
+            cachedDimensionName = dimension.location().toString();
+        }
+        return cachedDimensionName.equals(tag.getString(TAG_DIMENSION));
     }
 
     private static CompoundTag data(ItemStack stack) {

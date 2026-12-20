@@ -83,7 +83,7 @@ public class DollEntity extends TamableAnimal {
         }
     }
 
-    /** 出生时决定毛色：白色多一些，另外四种各占一部分。刷怪蛋放出来的小嗵会在出生后再改成蛋的毛色。 */
+    /** 出生时决定毛色：白色多一些，另外四种各占一部分。刷怪蛋放出来的小嗵会在放进世界之前改成蛋的毛色。 */
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
                                         MobSpawnType spawnType, @Nullable SpawnGroupData data) {

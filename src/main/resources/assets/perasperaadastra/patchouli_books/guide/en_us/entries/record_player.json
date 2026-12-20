@@ -1,0 +1,23 @@
+{
+  "name": "Record Player",
+  "category": "perasperaadastra:basics",
+  "icon": "perasperaadastra:record_player",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "crafting",
+      "recipe": "perasperaadastra:record_player",
+      "text": "A turntable under a transparent dust cover. Right-click to place it facing you."
+    },
+    {
+      "type": "text",
+      "title": "Playing a Record",
+      "text": "$(li)$(bold)Right-click with an empty hand$(): opens or closes the dust cover.$(li)$(bold)Right-click with a record$(): puts it on the platter. The cover opens, the tone arm lowers and the music starts.$(li)$(bold)Right-click again while the cover is open$(): ejects the record.$(br2)When a record finishes, the tone arm returns to its rest. Put it back in to play it again."
+    },
+    {
+      "type": "text",
+      "title": "Tips",
+      "text": "$(li)Breaking the record player drops the record inside.$(li)A comparator reads the signal strength of the record currently on the platter.$(li)Music fades out about 30 blocks away. Walk back and it resumes where it left off.$(br2)To listen from anywhere, see $(l:perasperaadastra:headphones)Headphones$()."
+    }
+  ]
+}

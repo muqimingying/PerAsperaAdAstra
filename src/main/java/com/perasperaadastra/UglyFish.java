@@ -19,6 +19,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
@@ -30,8 +32,10 @@ import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
+import net.minecraft.world.entity.animal.Bucketable;
 import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -48,9 +52,11 @@ import java.util.List;
  * <p>
  * 只在海洋和河流生物群系的水里生成（见 data 里的 biome_modifier）。
  */
-public class UglyFish extends WaterAnimal {
+public class UglyFish extends WaterAnimal implements Bucketable {
 
     private static final EntityDataAccessor<Boolean> SPRAYING = SynchedEntityData.defineId(UglyFish.class, EntityDataSerializers.BOOLEAN);
+    /** 是不是刚从桶里放出来的：从桶里放出来的丑鱼会一直留着，不会自然消失。 */
+    private static final EntityDataAccessor<Boolean> FROM_BUCKET = SynchedEntityData.defineId(UglyFish.class, EntityDataSerializers.BOOLEAN);
 
     /** 玩家在身边（3 格内）待满这么久后，丑鱼会飘到玩家头上洒水：140 刻 = 7 秒。 */
     private static final int APPROACH_TICKS = 140;
@@ -208,12 +214,58 @@ public class UglyFish extends WaterAnimal {
         return false;
     }
 
+    // ===== 装桶（Bucketable） =====
+
+    @Override
+    public boolean fromBucket() {
+        return this.entityData.get(FROM_BUCKET);
+    }
+
+    @Override
+    public void setFromBucket(boolean fromBucket) {
+        this.entityData.set(FROM_BUCKET, fromBucket);
+    }
+
+    @Override
+    public void saveToBucketTag(ItemStack stack) {
+        Bucketable.saveDefaultDataToBucketTag(this, stack);
+    }
+
+    @Override
+    public void loadFromBucketTag(CompoundTag tag) {
+        Bucketable.loadDefaultDataFromBucketTag(this, tag);
+    }
+
+    @Override
+    public ItemStack getBucketItemStack() {
+        return new ItemStack(PerAsperaAdAstraMod.UGLY_FISH_BUCKET.get());
+    }
+
+    @Override
+    public SoundEvent getPickupSound() {
+        return SoundEvents.BUCKET_FILL_FISH;
+    }
+
+    /** 拿着水桶右键：把丑鱼装进桶里。 */
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        return Bucketable.bucketMobPickup(player, hand, this)
+                .orElseGet(() -> super.mobInteract(player, hand));
+    }
+
+    /** 从桶里放出来的丑鱼一直留着，不会因为走远而消失。 */
+    @Override
+    public boolean requiresCustomPersistence() {
+        return super.requiresCustomPersistence() || this.fromBucket();
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(SPRAYING, false);
         builder.define(FACING_CAMERA, false);
         builder.define(FLOPPING, false);
+        builder.define(FROM_BUCKET, false);
     }
 
     /** 现在是不是正在洒水（客户端用它来做晃动动画）。 */
@@ -253,6 +305,7 @@ public class UglyFish extends WaterAnimal {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("SprayCooldown", this.sprayCooldown);
+        tag.putBoolean("FromBucket", this.fromBucket());
     }
 
     @Override
@@ -261,6 +314,7 @@ public class UglyFish extends WaterAnimal {
         if (tag.contains("SprayCooldown")) {
             this.sprayCooldown = Math.max(0, tag.getInt("SprayCooldown"));
         }
+        this.setFromBucket(tag.getBoolean("FromBucket"));
     }
 
     /**
@@ -396,11 +450,16 @@ public class UglyFish extends WaterAnimal {
             if (player.isSpectator() || player.distanceToSqr(this.getX(), this.getY(), this.getZ()) > 3.0D * 3.0D) {
                 continue;
             }
-            this.buff(player, MobEffects.LUCK);
-            this.buff(player, MobEffects.DAMAGE_RESISTANCE);
-            this.buff(player, MobEffects.REGENERATION);
-            this.buff(player, MobEffects.ABSORPTION);
+            applySprayBuffs(player);
         }
+    }
+
+    /** 洒水的增益（大丑鱼实体和戴在头上的大丑鱼玩偶共用）：幸运、抗性提升、生命恢复、伤害吸收，各 5 秒。 */
+    public static void applySprayBuffs(Player player) {
+        buff(player, MobEffects.LUCK);
+        buff(player, MobEffects.DAMAGE_RESISTANCE);
+        buff(player, MobEffects.REGENERATION);
+        buff(player, MobEffects.ABSORPTION);
     }
 
     private static void buff(Player player, Holder<MobEffect> effect) {

@@ -91,6 +91,8 @@
   "item.perasperaadastra.disc_41": "Vinyl Record",
   "jukebox_song.perasperaadastra.disc_41": "阿姐鼓 — 森川",
   "item.perasperaadastra.headphones": "Headphones",
+  "item.perasperaadastra.guide_book": "Per Aspera Ad Astra Guide",
+  "book.perasperaadastra.landing": "Through hardships, to the stars.$(br2)This guide covers the record player, all 41 discs, the headphones and the creatures of this mod.$(br2)Use the tabs on the right to browse this guide.",
   "entity.perasperaadastra.doll": "Little Tong",
   "item.perasperaadastra.burger": "Burger",
   "item.perasperaadastra.doll_spawn_egg": "White Little Tong Spawn Egg",
@@ -149,5 +151,6 @@
   "entity.perasperaadastra.chested_skeleton_horse": "Chested Skeleton Horse",
   "item.perasperaadastra.chested_skeleton_horse_spawn_egg": "Chested Skeleton Horse Spawn Egg",
   "entity.perasperaadastra.ugly_fish": "Ugly Fish",
-  "item.perasperaadastra.ugly_fish_spawn_egg": "Ugly Fish Spawn Egg"
+  "item.perasperaadastra.ugly_fish_spawn_egg": "Ugly Fish Spawn Egg",
+  "item.perasperaadastra.ugly_fish_bucket": "Bucket of Ugly Fish"
 }

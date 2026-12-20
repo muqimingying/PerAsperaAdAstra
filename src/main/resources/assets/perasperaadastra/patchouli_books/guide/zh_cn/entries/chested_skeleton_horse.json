@@ -1,0 +1,18 @@
+{
+  "name": "驮箱骷髅马",
+  "category": "perasperaadastra:creatures",
+  "icon": "perasperaadastra:chested_skeleton_horse_spawn_egg",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "entity",
+      "entity": "perasperaadastra:chested_skeleton_horse{ChestedHorse:1b}",
+      "text": "一匹背上驮着箱子的骷髅马，出现在风袭森林。"
+    },
+    {
+      "type": "text",
+      "title": "背上的箱子",
+      "text": "$(li)$(bold)潜行并右键$()这匹马，可以打开它背上的箱子。$(li)箱子里一定有唱片$(item)《馬》$()。$(li)马死亡时，箱子和里面的东西会一起掉出来。"
+    }
+  ]
+}

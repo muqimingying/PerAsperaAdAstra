@@ -1,0 +1,22 @@
+{
+  "name": "Before You Start",
+  "category": "perasperaadastra:basics",
+  "icon": "minecraft:book",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "text",
+      "title": "Requirements",
+      "text": "This mod needs three other mods to be installed:$(li)$(bold)Audio pack$() (perasperaadastra_audio): all music and sounds of the 41 records live here. Without it the records are silent.$(li)$(bold)Curios$(): headphones and the Ugly Fish doll go into its head slot.$(li)$(bold)Patchouli$(): displays the guide you are reading right now.$(br2)The game refuses to start if any of them is missing."
+    },
+    {
+      "type": "text",
+      "title": "Sound Advice",
+      "text": "Records play as $(thing)positional mono sound$() from the record player, so you can hear where the music is coming from. Put on $(l:perasperaadastra:headphones)headphones$() to switch to stereo.$(br2)Craft this book again any time with a book and a note block."
+    },
+    {
+      "type": "crafting",
+      "recipe": "perasperaadastra:guide_book"
+    }
+  ]
+}

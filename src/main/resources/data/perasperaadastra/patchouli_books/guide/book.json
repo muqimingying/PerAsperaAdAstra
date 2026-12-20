@@ -1,0 +1,23 @@
+{
+  "name": "item.perasperaadastra.guide_book",
+  "landing_text": "book.perasperaadastra.landing",
+  "book_texture": "perasperaadastra:textures/gui/guide_book.png",
+  "filler_texture": "patchouli:textures/gui/page_filler.png",
+  "crafting_texture": "patchouli:textures/gui/crafting.png",
+  "model": "perasperaadastra:guide_book",
+  "text_color": "222222",
+  "header_color": "1B2A4A",
+  "nameplate_color": "FFDD55",
+  "link_color": "1F4E9C",
+  "link_hover_color": "2F7FD6",
+  "progress_bar_color": "FFDD55",
+  "progress_bar_background": "DDE4F0",
+  "index_icon": "perasperaadastra:record_player",
+  "version": "1",
+  "show_progress": false,
+  "show_toasts": false,
+  "text_overflow_mode": "resize",
+  "use_resource_pack": true,
+  "dont_generate_book": true,
+  "custom_book_item": "perasperaadastra:guide_book"
+}

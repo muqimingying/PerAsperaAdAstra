@@ -74,10 +74,14 @@ public class PerAsperaAdAstraMod {
     // ===== 黑胶唱片机 =====
     public static final DeferredBlock<RecordPlayerBlock> RECORD_PLAYER = BLOCKS.register(
             "record_player",
+            // noOcclusion：机身只有 14×14、7.5 像素高，不是完整的方块。
+            // 不加的话游戏会把它当成整块实体，贴着的地面朝上的那一面被整个省掉不画，
+            // 从机身四周的空隙看下去就是透明的。
             () -> new RecordPlayerBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BLACK)
                     .strength(2.0F, 6.0F)
-                    .sound(SoundType.WOOD)));
+                    .sound(SoundType.WOOD)
+                    .noOcclusion()));
 
     public static final DeferredItem<net.minecraft.world.item.BlockItem> RECORD_PLAYER_ITEM =
             ITEMS.registerSimpleBlockItem("record_player", RECORD_PLAYER);
@@ -93,7 +97,9 @@ public class PerAsperaAdAstraMod {
             () -> new DollBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.SNOW)
                     .strength(0.8F)
-                    .sound(SoundType.WOOL)));
+                    .sound(SoundType.WOOL)
+                    // 玩偶只占方块的一小部分，不该遮住底下地面朝上的那一面
+                    .noOcclusion()));
 
     /**
      * 玩偶对应的物品，下标就是方块状态 color 的值：
@@ -122,7 +128,8 @@ public class PerAsperaAdAstraMod {
                     net.minecraft.world.level.block.state.BlockState state = super.getPlacementState(context);
                     return state == null ? null : state.setValue(DollBlock.COLOR, finalColor);
                 }
-            }));
+
+                }));
         }
     }
 
@@ -191,6 +198,14 @@ public class PerAsperaAdAstraMod {
                     () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(
                             UGLY_FISH, 0xDCEFF7, 0x1E3A5F, new Item.Properties()));
 
+    /** 丑鱼桶：对着水右键放出丑鱼，拿着水桶右键丑鱼可以把它装进桶里。 */
+    public static final DeferredItem<net.minecraft.world.item.MobBucketItem> UGLY_FISH_BUCKET =
+            ITEMS.register("ugly_fish_bucket",
+                    () -> new net.minecraft.world.item.MobBucketItem(UGLY_FISH.get(),
+                            net.minecraft.world.level.material.Fluids.WATER,
+                            net.minecraft.sounds.SoundEvents.BUCKET_EMPTY_FISH,
+                            new Item.Properties().stacksTo(1)));
+
     /** 小嗵受伤的声音。 */
     public static final DeferredHolder<SoundEvent, SoundEvent> DOLL_HURT = SFX_SOUND_EVENTS.register("doll_hurt",
             () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(SFX_NAMESPACE, "doll_hurt")));
@@ -222,6 +237,13 @@ public class PerAsperaAdAstraMod {
     /** 戴上后，唱片的单声道音轨会被替换成立体声版本（见 HeadphoneSoundHandler）。 */
     public static final DeferredItem<HeadphonesItem> HEADPHONES = ITEMS.register("headphones",
             () -> new HeadphonesItem(new Item.Properties().stacksTo(1)));
+
+    // ===== 指南书 =====
+    /**
+     * 指南书。书的内容全由 Patchouli 读取（data/perasperaadastra/patchouli_books/guide），
+     * book.json 里用 custom_book_item 指向这个物品；右键时由 GuideBookItem 调用 Patchouli 的接口打开书页。
+     */
+    public static final DeferredItem<GuideBookItem> GUIDE_BOOK = ITEMS.register("guide_book", () -> new GuideBookItem(new Item.Properties().stacksTo(1)));
 
     // ===== 标签页图标 =====
     /** 只用来当创造模式标签页图标的物品：贴图就是模组的圆形图标。它不在任何标签页里，正常拿不到。 */
@@ -273,6 +295,7 @@ public class PerAsperaAdAstraMod {
                     .withTabsBefore(CreativeModeTabs.COMBAT)
                     .icon(() -> TAB_ICON.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
+                        output.accept(GUIDE_BOOK.get());
                         // 按封面分组排：同一张专辑封面的几首歌挨在一起，创造栏里不会东一张西一张
                         for (int disc : TAB_ORDER) {
                             output.accept(DISC_ITEMS.get(disc - 1).get());
@@ -285,6 +308,7 @@ public class PerAsperaAdAstraMod {
                         }
                         output.accept(HORSE_SPAWN_EGG.get());
                         output.accept(UGLY_FISH_SPAWN_EGG.get());
+                        output.accept(UGLY_FISH_BUCKET.get());
                         for (DeferredItem<net.minecraft.world.item.BlockItem> doll : DOLL_ITEMS) {
                             output.accept(doll.get());
                         }
@@ -301,7 +325,14 @@ public class PerAsperaAdAstraMod {
         CREATIVE_TABS.register(modEventBus);
         FEATURES.register(modEventBus);
         LOOT_MODIFIER_SERIALIZERS.register(modEventBus);
+        // 大丑鱼玩偶戴在头上时，服务端用它通知客户端开始播放"升起洒水"的动画
+        modEventBus.addListener(PerAsperaAdAstraMod::onRegisterPayloads);
 
         LOGGER.info("[Per Aspera] 循此苦旅，以达天际。{} 张唱片已就绪", Disc.ALL.size());
+    }
+
+    private static void onRegisterPayloads(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) {
+        event.registrar("1").playToClient(UglyFishDollSprayPayload.TYPE, UglyFishDollSprayPayload.STREAM_CODEC,
+                UglyFishDollSprayPayload::handle);
     }
 }

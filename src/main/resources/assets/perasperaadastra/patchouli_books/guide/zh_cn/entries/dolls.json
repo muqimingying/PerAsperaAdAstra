@@ -1,0 +1,28 @@
+{
+  "name": "小嗵玩偶",
+  "category": "perasperaadastra:dolls",
+  "icon": "perasperaadastra:doll",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "crafting",
+      "recipe": "perasperaadastra:doll",
+      "recipe2": "perasperaadastra:doll_gray",
+      "text": "用羊毛和线缝一个。羊毛的颜色决定了玩偶的毛色。"
+    },
+    {
+      "type": "crafting",
+      "recipe": "perasperaadastra:doll_brown",
+      "recipe2": "perasperaadastra:doll_blue"
+    },
+    {
+      "type": "crafting",
+      "recipe": "perasperaadastra:doll_pink"
+    },
+    {
+      "type": "text",
+      "title": "摆放",
+      "text": "把玩偶放在方块上，它会面朝向你。右键点它，它会跳一下并叫一声。$(br2)共有五种毛色：白色、灰色、棕色、蓝色和粉色。$(br2)关于那只纸片鱼，见$(l:perasperaadastra:ugly_fish_doll)大丑鱼玩偶$()。"
+    }
+  ]
+}

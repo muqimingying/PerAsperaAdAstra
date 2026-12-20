@@ -1,0 +1,27 @@
+{
+  "name": "Where to Find Discs",
+  "category": "perasperaadastra:hunting",
+  "icon": "perasperaadastra:disc_01",
+  "pages": [
+    {
+      "type": "text",
+      "title": "Villages and Temples",
+      "text": "$(li)$(bold)Village chests$(): the Live recordings (Kunming and Nanjing), 南三环东路 and 暮野荒原.$(li)$(bold)Desert pyramid$(): 拂过沙的光.$(li)$(bold)Jungle temple$(): 嗵嗵, or 嗵嗵（重制版）.$(li)$(bold)Underwater ruins$(): 小小的眼泪.$(li)$(bold)Woodland mansion$(): 佐子 and 阿姐鼓.$(br2)Not every chest holds a record, so keep looking."
+    },
+    {
+      "type": "text",
+      "title": "Underground",
+      "text": "$(li)$(bold)Dungeons and abandoned mineshafts$(): eight records: Even in the Dark, 像乌鸦一样飞起来, 到天亮, 我却没能救她, 火车的终点, 轨道之上, 迷宫的入口 and 隧道. 小红舞鞋 can also turn up here.$(li)$(bold)Ancient city$(): 可你听见了.$(li)$(bold)Nether fortress$(): A Rusty Dream.$(br2)Dungeons and mineshafts are the most rewarding places to search."
+    },
+    {
+      "type": "text",
+      "title": "Hidden Chests",
+      "text": "Five records lie in chests buried by this mod:$(li)$(bold)Windswept gravelly hills$(), underground: 忘记了也没关系.$(li)$(bold)Dark forest$(): 荒唐谣.$(li)$(bold)Mushroom fields$(): 我们总会找到这里.$(li)$(bold)Forest$(), by a large oak: 老槐树.$(li)$(bold)Small End islands$(): 最终观测."
+    },
+    {
+      "type": "text",
+      "title": "The End and the Rest",
+      "text": "$(li)$(bold)End city$(): 最终观测（纯音乐版）.$(li)$(bold)End ship$(): 宝船.$(li)$(bold)Chested skeleton horse$(), in windswept forests: the chest on its back always holds 馬. See $(l:perasperaadastra:chested_skeleton_horse)Chested Skeleton Horse$().$(br2)That makes all 41. Happy hunting, and per aspera ad astra."
+    }
+  ]
+}

@@ -23,6 +23,14 @@ public final class CuriosBridge {
                 .orElse(net.minecraft.world.item.ItemStack.EMPTY);
     }
 
+    /** 该实体头上（Curios 头饰栏）是否戴着大丑鱼玩偶。 */
+    public static boolean isWearingUglyFishDoll(LivingEntity entity) {
+        return CuriosApi.getCuriosInventory(entity)
+                .flatMap(handler -> handler.findFirstCurio(
+                        PerAsperaAdAstraMod.DOLL_ITEMS.get(DollBlock.UGLY_FISH_COLOR).get()))
+                .isPresent();
+    }
+
     /**
      * 把耳机直接放进头饰栏的第一个空位，代替打开 Curios 的界面手动放置。
      * 只能在服务端调用。放不进去（没有头饰栏或没有空位）时返回 false，耳机不会被改动。

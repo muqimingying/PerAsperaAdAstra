@@ -1,0 +1,18 @@
+{
+  "name": "Chested Skeleton Horse",
+  "category": "perasperaadastra:creatures",
+  "icon": "perasperaadastra:chested_skeleton_horse_spawn_egg",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "entity",
+      "entity": "perasperaadastra:chested_skeleton_horse{ChestedHorse:1b}",
+      "text": "A skeleton horse with a chest strapped to its back. It appears in windswept forests."
+    },
+    {
+      "type": "text",
+      "title": "The Chest",
+      "text": "$(li)$(bold)Sneak and right-click$() the horse to open the chest on its back.$(li)Inside is always the record $(item)馬$().$(li)If the horse dies, the chest drops together with everything inside it."
+    }
+  ]
+}

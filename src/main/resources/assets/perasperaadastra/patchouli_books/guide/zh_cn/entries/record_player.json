@@ -1,0 +1,23 @@
+{
+  "name": "黑胶唱片机",
+  "category": "perasperaadastra:basics",
+  "icon": "perasperaadastra:record_player",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "crafting",
+      "recipe": "perasperaadastra:record_player",
+      "text": "一台带透明防尘盖的唱机。放下时正面朝向你。"
+    },
+    {
+      "type": "text",
+      "title": "播放唱片",
+      "text": "$(li)$(bold)空手右键$()：掀开或合上防尘盖。$(li)$(bold)拿着唱片右键$()：把唱片放到转盘上，防尘盖掀开，唱针落下后开始播放。$(li)$(bold)盖子开着时空手右键$()：把唱片退出来。$(br2)一张唱片放完后，唱臂会回到托架上。再放一次即可重播。"
+    },
+    {
+      "type": "text",
+      "title": "小贴士",
+      "text": "$(li)拆掉唱片机时，里面的唱片会掉出来。$(li)唱片机后方的比较器会输出与当前唱片对应的红石信号。$(li)离唱片机约 30 格以外音乐会停止，走近后从当前进度接着放。$(br2)想在任何地方都能听，请看$(l:perasperaadastra:headphones)耳机$()。"
+    }
+  ]
+}

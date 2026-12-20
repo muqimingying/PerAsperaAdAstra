@@ -28,6 +28,11 @@
               "name": "perasperaadastra:doll_pink",
               "conditions": [ { "condition": "minecraft:block_state_property", "block": "perasperaadastra:doll", "properties": { "color": "4" } } ]
             },
+            {
+              "type": "minecraft:item",
+              "name": "perasperaadastra:doll_ugly_fish",
+              "conditions": [ { "condition": "minecraft:block_state_property", "block": "perasperaadastra:doll", "properties": { "color": "5" } } ]
+            },
             { "type": "minecraft:item", "name": "perasperaadastra:doll" }
           ]
         }

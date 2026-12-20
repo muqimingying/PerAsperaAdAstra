@@ -184,9 +184,16 @@ public class DiscItemRenderer extends BlockEntityWithoutLevelRenderer {
      * 这张唱片的"纯封面"模型的位置。额外登记的模型必须用 standalone 这个变体名，
      * 这是这个版本的游戏对"不由方块或物品直接引用的模型"的硬性要求。
      */
+    /** 41 张唱片各自的封面模型位置，启动时建好；渲染时每帧都要查，不再每次新建对象。 */
+    private static final ModelResourceLocation[] COVER_MODELS = Disc.ALL.stream()
+            .map(disc -> new ModelResourceLocation(
+                    ResourceLocation.fromNamespaceAndPath(PerAsperaAdAstraMod.MODID, disc.id() + "_cover"), "standalone"))
+            .toArray(ModelResourceLocation[]::new);
+
     public static ModelResourceLocation coverModelLocation(Disc disc) {
-        return new ModelResourceLocation(
-                ResourceLocation.fromNamespaceAndPath(PerAsperaAdAstraMod.MODID, disc.id() + "_cover"), "standalone");
+        // 按 id 的编号取（disc_07 → 下标 6），和 Disc.ALL 的顺序一致
+        int index = Integer.parseInt(disc.id().substring("disc_".length())) - 1;
+        return COVER_MODELS[index];
     }
 
     private static ModelResourceLocation coverModelLocation(ItemStack stack) {

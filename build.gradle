@@ -102,6 +102,10 @@ dependencies {
     } else {
         compileOnly "maven.modrinth:jade:${jade_version}"
     }
+
+    // Patchouli 是必需前置（游戏内的指南书由它显示）。编译期只需要引用它的“打开书”接口，
+    // 用 libs/ 里的本地 jar 即可，不打包进本模组的 jar，玩家需要自己安装 Patchouli。
+    compileOnly files("libs/Patchouli-${minecraft_version}-93-NEOFORGE.jar")
 }
 
 // 把 gradle.properties 里的占位符替换进 neoforge.mods.toml

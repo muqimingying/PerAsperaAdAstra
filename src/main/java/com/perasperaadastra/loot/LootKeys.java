@@ -13,7 +13,6 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 
-import java.lang.reflect.Field;
 import java.util.List;
 
 /**
@@ -67,27 +66,12 @@ final class LootKeys {
         return null;
     }
 
-    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("PerAspera/Loot");
-    /** 反射失败只提醒一次，免得每开一只箱子刷一行。 */
-    private static boolean warnedTemplateField;
-
-    /** 模板结构片段的模板名（原版把字段设成了 protected，只能反射读） */
+    /** 模板结构片段的模板名（原版是 protected 字段，由 META-INF/accesstransformer.cfg 开放成公开）。 */
     static String templateName(StructurePiece piece) {
         if (!(piece instanceof TemplateStructurePiece templatePiece)) {
             return null;
         }
-        try {
-            Field field = TemplateStructurePiece.class.getDeclaredField("templateName");
-            field.setAccessible(true);
-            return (String) field.get(templatePiece);
-        } catch (ReflectiveOperationException e) {
-            if (!warnedTemplateField) {
-                warnedTemplateField = true;
-                LOGGER.warn("[Per Aspera] 读不到 TemplateStructurePiece.templateName（{}），"
-                        + "loot_modifiers 里的 pieces 过滤将全部失效，例如末地船的《宝船》不会出现", e.toString());
-            }
-            return null;
-        }
+        return templatePiece.templateName;
     }
 
     private static BlockPos clusterAnchor(ServerLevel level, BlockPos pos, int radius) {

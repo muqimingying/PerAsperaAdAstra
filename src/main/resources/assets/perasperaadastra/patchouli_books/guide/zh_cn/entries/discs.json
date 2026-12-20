@@ -1,0 +1,61 @@
+{
+  "name": "黑胶唱片",
+  "category": "perasperaadastra:basics",
+  "icon": "perasperaadastra:disc_23",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "perasperaadastra:random_spotlight",
+      "item": [
+        "perasperaadastra:disc_01",
+        "perasperaadastra:disc_02",
+        "perasperaadastra:disc_03",
+        "perasperaadastra:disc_04",
+        "perasperaadastra:disc_05",
+        "perasperaadastra:disc_06",
+        "perasperaadastra:disc_07",
+        "perasperaadastra:disc_08",
+        "perasperaadastra:disc_09",
+        "perasperaadastra:disc_10",
+        "perasperaadastra:disc_11",
+        "perasperaadastra:disc_12",
+        "perasperaadastra:disc_13",
+        "perasperaadastra:disc_14",
+        "perasperaadastra:disc_15",
+        "perasperaadastra:disc_16",
+        "perasperaadastra:disc_17",
+        "perasperaadastra:disc_18",
+        "perasperaadastra:disc_19",
+        "perasperaadastra:disc_20",
+        "perasperaadastra:disc_21",
+        "perasperaadastra:disc_22",
+        "perasperaadastra:disc_23",
+        "perasperaadastra:disc_24",
+        "perasperaadastra:disc_25",
+        "perasperaadastra:disc_26",
+        "perasperaadastra:disc_27",
+        "perasperaadastra:disc_28",
+        "perasperaadastra:disc_29",
+        "perasperaadastra:disc_30",
+        "perasperaadastra:disc_31",
+        "perasperaadastra:disc_32",
+        "perasperaadastra:disc_33",
+        "perasperaadastra:disc_34",
+        "perasperaadastra:disc_35",
+        "perasperaadastra:disc_36",
+        "perasperaadastra:disc_37",
+        "perasperaadastra:disc_38",
+        "perasperaadastra:disc_39",
+        "perasperaadastra:disc_40",
+        "perasperaadastra:disc_41"
+      ],
+      "title": "黑胶唱片",
+      "text": "本模组加入了 $(thing)41 张黑胶唱片$()，全部是 DOUDOU 的歌曲。"
+    },
+    {
+      "type": "text",
+      "title": "怎样分辨",
+      "text": "所有唱片的名字都是$(item)黑胶唱片$()，就像真实的唱片盒一样，要靠封面来分辨。把鼠标悬停在唱片上可以看到曲名。$(br2)它们也可以放进原版唱片机里播放。$(br2)唱片无法合成，只能在世界中寻找。全部位置见$(l:perasperaadastra:disc_hunting)寻碟指南$()。"
+    }
+  ]
+}

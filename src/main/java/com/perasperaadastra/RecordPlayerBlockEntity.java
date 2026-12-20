@@ -174,6 +174,12 @@ public class RecordPlayerBlockEntity extends BlockEntity implements Clearable, C
         // 声音只由服务端安排：服务端开始播放或停止时，会通知所有玩家这里的唱片机放什么。
         // 客户端自己不开始播放，否则取出唱片时服务端不知道音乐在放，没法把它停掉。
         if (level.isClientSide) {
+            // 刚放上唱片、还在等唱针落到唱片上（服务端 11 刻后会发 1010 通知开始播放）：
+            // 这段时间里不能本地续播，否则可能抢在服务端前面、用上一次播放的旧进度起播
+            if (player.startDelayTicks > 0) {
+                player.startDelayTicks--;
+                return;
+            }
             // 玩家离开后又回到这片区域时，游戏读入唱片机却不会自己重新开始播放，这里让它从头播放
             if (player.clientShouldBePlaying && !player.getTheItem().isEmpty()) {
                 com.perasperaadastra.HeadphoneSoundHandler.resumeIfSilent(pos);
@@ -214,6 +220,17 @@ public class RecordPlayerBlockEntity extends BlockEntity implements Clearable, C
      */
     private long clientPendingOffsetTicks = 0L;
 
+    /**
+     * 播放代次：每放上一张新唱片就加一，随方块数据一起同步到客户端并存档。
+     * <p>
+     * 客户端靠它区分"这是一次全新的播放"和"这只是当前这次播放的进度同步"：
+     * 收到比之前更大的代次，说明服务端刚放上了新唱片，客户端身上残留的上一次播放进度必须全部作废；
+     * 只有新读入这片区域（方块实体刚创建、还没见过任何代次）时，才按数据里的进度接着放。
+     */
+    private int playGeneration = 0;
+    /** 客户端：上一次读到的播放代次；-1 表示这个客户端方块实体还没读过任何数据（刚创建/刚读档）。 */
+    private int clientSeenGeneration = -1;
+
     /** 客户端：这首曲子已经放完了，不要再自动从头播放，动画也切到"放完"的静止状态。 */
     public void clientSongEnded() {
         this.clientShouldBePlaying = false;
@@ -243,6 +260,8 @@ public class RecordPlayerBlockEntity extends BlockEntity implements Clearable, C
         this.clientShouldBePlaying = true;
         this.clientPlayedOut = false;
         this.clientSongStartGameTime = gameTime - Math.max(0L, offsetTicks);
+        // 已经从指定进度起播了，读档带进来、还没用掉的旧进度作废
+        this.clientPendingOffsetTicks = 0L;
     }
 
     /** 客户端：唱臂是否已经回到托架、黑胶停住（唱片还在机器里但已经放完了）。 */
@@ -250,7 +269,11 @@ public class RecordPlayerBlockEntity extends BlockEntity implements Clearable, C
         return this.clientPlayedOut;
     }
 
-    /** 放入唱片后还要等多少刻才开始播放，让唱针先落到唱片上。只在服务端使用，不存档。 */
+    /**
+     * 放入唱片后还要等多少刻才开始播放，让唱针先落到唱片上。不存档。
+     * 服务端倒计时到 0 后开始播放；客户端读数据包时也会拿到这个值，
+     * 用来在这段等待时间里不做本地续播（见 {@link #tick}）。
+     */
     public int startDelayTicks = 0;
 
     public int getComparatorOutput() {
@@ -269,10 +292,17 @@ public class RecordPlayerBlockEntity extends BlockEntity implements Clearable, C
             this.item = ItemStack.EMPTY;
         }
 
+        // 播放代次：代次变了说明服务端刚放上了新唱片，客户端记下的上一次播放进度必须作废
+        int generation = tag.getInt("PlayGeneration");
+        boolean newSession = this.clientSeenGeneration >= 0 && generation != this.clientSeenGeneration;
+        this.clientSeenGeneration = generation;
+        this.playGeneration = generation;
+
         // 已经放完的唱片：读档后保持停止，唱臂停在托架上
         this.finished = tag.getBoolean("Finished");
-        // 存档时已经放了一段时间（不是刚放进去、还在等唱针落下的状态），读档后接着放
-        boolean wasPlaying = tag.contains("ticks_since_song_started", 4);
+        // 存档时已经放了一段时间（不是刚放进去、还在等唱针落下的状态），读档后接着放；
+        // 刚换上的新唱片（代次变了）一律当作还没开始，不能沿用任何旧进度
+        boolean wasPlaying = !newSession && tag.contains("ticks_since_song_started", 4);
         long savedTicks = wasPlaying ? tag.getLong("ticks_since_song_started") : 0L;
         this.clientShouldBePlaying = wasPlaying;
         this.clientPlayedOut = this.finished;
@@ -296,6 +326,7 @@ public class RecordPlayerBlockEntity extends BlockEntity implements Clearable, C
         if (!this.getTheItem().isEmpty()) {
             tag.put("RecordItem", this.getTheItem().save(registries));
         }
+        tag.putInt("PlayGeneration", this.playGeneration);
         if (this.songPlayer.getSong() != null) {
             tag.putLong("ticks_since_song_started", this.songPlayer.getTicksSinceSongStarted());
         } else if (this.finished) {
@@ -325,6 +356,10 @@ public class RecordPlayerBlockEntity extends BlockEntity implements Clearable, C
         boolean flag = !this.item.isEmpty();
         Optional<Holder<JukeboxSong>> optional = JukeboxSong.fromStack(this.level.registryAccess(), this.item);
         this.startDelayTicks = 0;
+        if (flag && optional.isPresent()) {
+            // 新放上的唱片：播放代次加一，通知到客户端后，客户端会清掉上一次播放留下的所有进度
+            this.playGeneration++;
+        }
         if (flag && optional.isPresent() && !this.level.isClientSide) {
             // 服务端不立刻播放：等唱针落到唱片上（11 刻后，由 tick 开始播放）
             this.startDelayTicks = START_DELAY_TICKS;
