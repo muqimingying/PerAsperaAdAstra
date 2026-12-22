@@ -29,12 +29,13 @@ public class DollItemRenderer extends BlockEntityWithoutLevelRenderer {
         // 物品空间是 0..1 的立方体；把玩偶放到它的中心，高度方向也居中
         poseStack.translate(0.5F, 0.5F - DollModel.height() / 32.0F, 0.5F);
         long time = System.nanoTime() / 50_000_000L;
-        // 每种毛色是一个单独的物品，颜色就记在物品的编号里
-        String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+        // 每种毛色是一个单独的物品：按物品本身找编号，避免每帧拼接注册名带来的字符串分配
+        net.minecraft.world.item.Item item = stack.getItem();
         int color = 0;
         for (int i = 0; i < PerAsperaAdAstraMod.DOLL_ITEMS.size(); i++) {
-            if (PerAsperaAdAstraMod.DOLL_ITEMS.get(i).getId().getPath().equals(path)) {
+            if (PerAsperaAdAstraMod.DOLL_ITEMS.get(i).get() == item) {
                 color = i;
+                break;
             }
         }
         DollRenderer.draw(poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY, Direction.NORTH, color, time);

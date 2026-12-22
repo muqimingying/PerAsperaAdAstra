@@ -2,7 +2,6 @@ package com.perasperaadastra;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -40,8 +39,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * 丑鱼：一张画着白鱼的纸片。
@@ -490,35 +487,22 @@ public class UglyFish extends WaterAnimal implements Bucketable {
         double x = this.getX();
         double y = this.getY();
         double z = this.getZ();
-        List<ServerPlayer> viewers = viewersNear(level, x, y, z);
-        if (viewers.isEmpty()) {
-            return;
-        }
-        rain(viewers, ParticleTypes.FALLING_WATER, x, y + 0.1D, z, 3, 0.5D, 0.05D, 0.5D, 0.3D);
-        rain(viewers, ParticleTypes.RAIN, x, y + 0.2D, z, 2, 0.6D, 0.1D, 0.6D, 0.0D);
-        if (this.tickCount % 4 == 0) {
-            // 水花：落点溅起的小水花
-            rain(viewers, ParticleTypes.SPLASH, x, y - 0.6D, z, 3, 0.5D, 0.1D, 0.5D, 0.0D);
-        }
-    }
-
-    /** 附近 32 格内能看到粒子的玩家（只找一次，这一小段洒水的几种粒子共用）。 */
-    private static List<ServerPlayer> viewersNear(ServerLevel level, double x, double y, double z) {
-        List<ServerPlayer> viewers = new ArrayList<>();
         double range = 32.0D * 32.0D;
+        boolean splash = this.tickCount % 4 == 0;
+        // 不新建列表：每刻遍历一次在线玩家，直接给 32 格内的玩家发粒子
         for (Player player : level.players()) {
-            if (player instanceof ServerPlayer serverPlayer && player.distanceToSqr(x, y, z) <= range) {
-                viewers.add(serverPlayer);
+            if (!(player instanceof ServerPlayer viewer) || player.distanceToSqr(x, y, z) > range) {
+                continue;
             }
-        }
-        return viewers;
-    }
-
-    /** 给这些玩家发粒子，忽略"粒子效果：最少"的设置。 */
-    private static void rain(List<ServerPlayer> viewers, ParticleOptions type, double x, double y, double z,
-                             int count, double xd, double yd, double zd, double speed) {
-        for (ServerPlayer viewer : viewers) {
-            viewer.serverLevel().sendParticles(viewer, type, true, x, y, z, count, xd, yd, zd, speed);
+            viewer.serverLevel().sendParticles(viewer, ParticleTypes.FALLING_WATER, true,
+                    x, y + 0.1D, z, 3, 0.5D, 0.05D, 0.5D, 0.3D);
+            viewer.serverLevel().sendParticles(viewer, ParticleTypes.RAIN, true,
+                    x, y + 0.2D, z, 2, 0.6D, 0.1D, 0.6D, 0.0D);
+            if (splash) {
+                // 水花：落点溅起的小水花
+                viewer.serverLevel().sendParticles(viewer, ParticleTypes.SPLASH, true,
+                        x, y - 0.6D, z, 3, 0.5D, 0.1D, 0.5D, 0.0D);
+            }
         }
     }
 

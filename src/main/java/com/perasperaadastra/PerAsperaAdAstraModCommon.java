@@ -2,6 +2,7 @@ package com.perasperaadastra;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -19,6 +20,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
@@ -32,6 +34,25 @@ public class PerAsperaAdAstraModCommon {
         event.put(PerAsperaAdAstraMod.DOLL_ENTITY.get(), DollEntity.createAttributes().build());
         event.put(PerAsperaAdAstraMod.CHESTED_SKELETON_HORSE.get(), ChestedSkeletonHorse.createAttributes().build());
         event.put(PerAsperaAdAstraMod.UGLY_FISH.get(), UglyFish.createAttributes().build());
+    }
+
+    /**
+     * 玩家首次进入世界时赠送一本指南书。
+     * <p>
+     * 用玩家数据附件记住是否已经发过，并开启 copyOnDeath，这样正常退出重进、死亡重生都不会重复发放；
+     * 物品栏满时 placeItemBackInInventory 会把书掉在玩家脚边。
+     */
+    @SubscribeEvent
+    static void onPlayerFirstJoin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)
+                || player.getData(PerAsperaAdAstraMod.GUIDE_BOOK_GIVEN.get())) {
+            return;
+        }
+        ItemStack book = new ItemStack(PerAsperaAdAstraMod.GUIDE_BOOK.get());
+        if (!player.getInventory().contains(book)) {
+            player.getInventory().placeItemBackInInventory(book);
+        }
+        player.setData(PerAsperaAdAstraMod.GUIDE_BOOK_GIVEN.get(), true);
     }
 
     /**

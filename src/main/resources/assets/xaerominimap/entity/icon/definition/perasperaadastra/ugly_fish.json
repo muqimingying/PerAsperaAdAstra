@@ -1,0 +1,7 @@
+{
+	"variants": {
+		"default": "outlined_sprite:ugly_fish.png"
+	},
+	"modelConfigs": [],
+	"variantMethod": "xaero.hud.minimap.radar.icon.definition.BuiltInRadarIconDefinitions.getVariant"
+}

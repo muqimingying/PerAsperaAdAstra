@@ -82,13 +82,17 @@ public class DollSpawnEggItem extends DeferredSpawnEggItem {
         BlockPos clickedPos = context.getClickedPos();
         Direction direction = context.getClickedFace();
         BlockState clickedState = level.getBlockState(clickedPos);
+        Player player = context.getPlayer();
+        if (player != null && !level.mayInteract(player, clickedPos)) {
+            return InteractionResult.FAIL;
+        }
 
         // 和原版刷怪蛋一样：对着刷怪笼用，是把刷怪笼改成刷这个生物
         if (level.getBlockEntity(clickedPos) instanceof SpawnerBlockEntity spawner) {
             spawner.setEntityId(this.getType(stack), level.getRandom());
             level.sendBlockUpdated(clickedPos, clickedState, clickedState, 3);
-            level.gameEvent(context.getPlayer(), GameEvent.BLOCK_CHANGE, clickedPos);
-            stack.shrink(1);
+            level.gameEvent(player, GameEvent.BLOCK_CHANGE, clickedPos);
+            stack.consume(1, player);
             return InteractionResult.CONSUME;
         }
 
@@ -96,13 +100,16 @@ public class DollSpawnEggItem extends DeferredSpawnEggItem {
         BlockPos spawnPos = clickedState.getCollisionShape(level, clickedPos).isEmpty()
                 ? clickedPos : clickedPos.relative(direction);
         boolean offsetY = !Objects.equals(clickedPos, spawnPos) && direction == Direction.UP;
-        Entity entity = this.createDollTyped(this.getType(stack), serverLevel, stack, context.getPlayer(), spawnPos, offsetY);
+        if (player != null && !player.mayUseItemAt(spawnPos, direction, stack)) {
+            return InteractionResult.FAIL;
+        }
+        Entity entity = this.createDollTyped(this.getType(stack), serverLevel, stack, player, spawnPos, offsetY);
         if (entity == null) {
             return InteractionResult.FAIL;
         }
         serverLevel.addFreshEntityWithPassengers(entity);
-        stack.shrink(1);
-        level.gameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, clickedPos);
+        stack.consume(1, player);
+        level.gameEvent(player, GameEvent.ENTITY_PLACE, clickedPos);
         return InteractionResult.CONSUME;
     }
 

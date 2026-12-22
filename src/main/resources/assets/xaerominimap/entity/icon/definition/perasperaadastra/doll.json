@@ -10,20 +10,21 @@
 			"rotationZ": 0,
 			"offsetX": 0,
 			"offsetY": 0,
-			"modelPartsFields": [
-				"com.perasperaadastra.client.DollModel;doll"
-			],
+			"modelPartsFields": [],
 			"modelMainPartFieldAliases": [
-				"com.perasperaadastra.client.DollModel;doll"
+				"net.minecraft.client.model.geom.ModelPart;children['doll']"
 			],
 			"modelRootPath": [
+				[
+					"com.perasperaadastra.client.DollEntityModel;doll"
+				],
 				[
 					"com.perasperaadastra.client.DollModel;root"
 				]
 			],
 			"renderingFullModel": false,
 			"modelPartsRotationReset": true,
-			"layersAllowed": true
+			"layersAllowed": false
 		}
 	],
 	"variantMethod": "xaero.hud.minimap.radar.icon.definition.BuiltInRadarIconDefinitions.getVariant"

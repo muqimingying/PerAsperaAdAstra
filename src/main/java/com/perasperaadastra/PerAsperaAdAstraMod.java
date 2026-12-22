@@ -1,6 +1,7 @@
 package com.perasperaadastra;
 
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -16,10 +17,12 @@ import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.food.FoodProperties;
@@ -61,6 +64,15 @@ public class PerAsperaAdAstraMod {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
+            DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MODID);
+    /** 记录玩家是否已经领过开局赠送的指南书，避免之后每次登录或死亡重生都重复发放。 */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> GUIDE_BOOK_GIVEN =
+            ATTACHMENT_TYPES.register("guide_book_given",
+                    () -> AttachmentType.builder(() -> false)
+                            .serialize(Codec.BOOL)
+                            .copyOnDeath()
+                            .build());
     /** 唱片箱子地物（风袭砂砾丘陵、蘑菇岛、黑森林、大型橡树、末地小岛）。 */
     public static final DeferredRegister<net.minecraft.world.level.levelgen.feature.Feature<?>> FEATURES =
             DeferredRegister.create(Registries.FEATURE, MODID);
@@ -184,7 +196,7 @@ public class PerAsperaAdAstraMod {
     // ===== 丑鱼 =====
     /**
      * 丑鱼：一张画着白鱼的纸片，平时和普通的鱼一样在海里、河里游。
-     * 每隔 33 秒浮到水面上方 2 格洒一次水；玩家在它身边待 3 秒它会飘到玩家头上洒水。宽 1 格、高半格。
+     * 每隔 33 秒浮到水面上方 2 格洒一次水；玩家在它身边待满 7 秒它会飘到玩家头上洒水。宽 1 格、高半格。
      */
     public static final DeferredHolder<EntityType<?>, EntityType<UglyFish>> UGLY_FISH = ENTITIES.register("ugly_fish",
             () -> EntityType.Builder.of(UglyFish::new, MobCategory.WATER_CREATURE)
@@ -325,6 +337,7 @@ public class PerAsperaAdAstraMod {
         CREATIVE_TABS.register(modEventBus);
         FEATURES.register(modEventBus);
         LOOT_MODIFIER_SERIALIZERS.register(modEventBus);
+        ATTACHMENT_TYPES.register(modEventBus);
         // 大丑鱼玩偶戴在头上时，服务端用它通知客户端开始播放"升起洒水"的动画
         modEventBus.addListener(PerAsperaAdAstraMod::onRegisterPayloads);
 

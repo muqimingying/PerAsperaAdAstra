@@ -56,10 +56,6 @@ public class MansionChestRoom {
             return;
         }
         ServerLevel server = (ServerLevel) level;
-        // 只管林地府邸里的箱子
-        if (LootKeys.pieceAt(server, pos, MANSION) == null) {
-            return;
-        }
         BlockEntity be = level.getBlockEntity(pos);
         // 先看有没有战利品表，再判断是否为空：isEmpty() 会顺带把战利品表里的东西生成出来
         if (!(be instanceof RandomizableContainerBlockEntity container) || container.getLootTable() != null) {
@@ -67,6 +63,10 @@ public class MansionChestRoom {
         }
         // 先判空（玩家往箱子里塞过东西就不算空箱子，什么都不做也不占名额），再占名额
         if (!container.isEmpty()) {
+            return;
+        }
+        // 只管林地府邸里的箱子；放在普通箱子/玩家的普通空箱子检查之后，减少结构查询
+        if (LootKeys.pieceAt(server, pos, MANSION) == null) {
             return;
         }
         // 整座府邸只掷一次（按结构记录），和 loot_modifiers 那边的 unique 规则用同一个键：

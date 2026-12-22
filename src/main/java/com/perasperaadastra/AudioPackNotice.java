@@ -25,7 +25,7 @@ public class AudioPackNotice {
     private static final ResourceLocation PROBE =
             ResourceLocation.fromNamespaceAndPath(PerAsperaAdAstraMod.MODID, "sounds/disc_01.ogg");
 
-    private static Boolean available;
+    private static volatile Boolean available;
     private static boolean warned;
 
     /** 资源包在游戏里切换（F3+T 或资源包菜单）之后重新检查：玩家可能刚把音频包拖进来。 */
